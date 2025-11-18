@@ -1,0 +1,91 @@
+import numpy as np
+
+#First row width, second row height, 3rd row y-bar from bottom
+#4th row start_x, 5th row end_x
+'''
+For load case in load cases
+Calculate reaction forces
+Generate SFD, BMD
+For each cross-section zone
+    Return failure P, loc, due to buckling
+    Return failure P, loc, due to compression
+    Return failure P, loc, due to tension
+    For each sub-section of each cross section
+        Return failure P, loc, due to buckling
+    For loc at centroidal axis
+        Return failure P due to shear
+    For loc at glue
+        Return failure  P due to shear
+        - 
+For load in load cases (calculate) -> Generate envelope for BMD, SFD
+For cross-section zones
+For relevant envelope section
+    Find worst-case flexural stress due from worst-case moment
+    Find worst-case shear
+    Return failure P, loc due to yield (tension, compression)
+    For glue-zone
+        Return failure P, loc due to shear
+    For sub-section zone
+        Return failure P, loc due to plate buckling
+        Return  
+'''
+#Each cross section:
+#1st item:
+#2nd item:
+#3rd item:
+#4th item: x_start
+#5th item: x_end
+
+#dictionary of cross sections
+#key: x_start, x_end
+#value: list of pieces
+
+#list of pieces contains multiple lists
+#each list has [height, width, y_bottom_from_bottom]
+x_value_list = []
+bmd_env_list = []
+sfd_env_list = []
+
+max_yield_stress_compress = 6 #MPa
+max_yield_stress_tension = 30 #MPa
+max_shear_stress_matboard = 4 #MPa
+max_shear_stress_glue = 2 #MPa
+poisson_ratio = 0.2 #listed as unitless
+
+return_dict = {}
+
+parts = {
+    (0, 2): { #(x_start, x_end)
+        #Failure type
+        1:[(11, 11, 11),(11, 11, 11)], #list of sub-pieces of tuple form (height, width, y_bottom_from_bottom)
+        2:[(11, 11, 11),(11, 11, 11)],
+        3:[(11, 11, 11),(11, 11, 11)],
+        4:[(11, 11, 11),(11, 11, 11)],
+        5:[(11, 11, 11),(11, 11, 11)] #don't care about buckling
+    },
+    (2, 3):"hi"
+}
+
+for part_section in parts.items():
+    x_start, x_end = part_section[0]
+    part_dict = part_section[1]
+
+    #calculate I, y_bar from get_sectional_properties()
+
+    #Create another vector within the partition
+    #get the maximum moment from moment envelope
+    #moment_max =
+    #get the maximum shear from shear envelope
+    #shear_max =
+
+    #check FOS for buckling in global compression
+    #FOS_whole_flex_stress_compression = (max_yield_stress_compression) / (moment_max*y_compression_max/I)
+    #return_dict[f"FOS_whole_flex_stress_compression (xstart is {x_start})"] = FOS_whole_flex_stress_compression
+
+    #check FOS for buckling in yield compression
+    #FOS_whole_flex_stress_tension = (max_yield_stress_tension)/ (moment_max*y_tension_max/I)
+    #return_dict[f"FOS_whole_flex_stress_tension (xstart is {x_start})"] = FOS_whole_flex_stress_tension
+
+    for item in part_dict.items():
+        failure_type = item[0]
+        sub_piece_list = item[1]
