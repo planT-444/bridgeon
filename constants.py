@@ -1,0 +1,2 @@
+BRIDGE_LENGTH = 1200
+T = 1.27
