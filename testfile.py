@@ -124,9 +124,9 @@ for part_section in parts.items():
     #calculate I, y_bar from get_sectional_properties()
 
     #Create another vector within the partition
-    #get the maximum moment from moment envelope
+    #get the maximum moment from moment envelope in this partition
     #moment_max =
-    #get the maximum shear from shear envelope
+    #get the maximum shear from shear envelope in this partition
     #shear_max =
 
     #check FOS for buckling in global compression
