@@ -55,6 +55,42 @@ E = 4000 #Mpa
 
 return_dict = {}
 
+#top, bottom, flange left, flange right, left side, right side, left glue tab, right glue tab
+heights = np.array([
+    1.27,
+    1.27,
+    1.27,
+    1.27,
+    75,
+    75,
+    1.27,
+    1.27,
+])
+widths = np.array([
+    80,
+    80,
+    10,
+    10,
+    1.27,
+    1.27,
+    5,
+    5
+])
+bottom_ys = np.array([
+    75,
+    75,
+    75,
+    75,
+    0,
+    0,
+    75-1.27,
+    75-1.27
+])
+centroidal_axes = 0.5*heights + bottom_ys
+areas = heights*widths
+y_bar = np.sum(areas*centroidal_axes)/np.sum(areas)
+I = sum(widths*heights**3/12) + areas * (centroidal_axes-y_bar)**2
+
 y_bar = 41.43
 parts = {
     (0, 2): { #(x_start, x_end)
