@@ -64,10 +64,16 @@ parts = {
         1:[(1.27, 80, 75-0.5*1.27, 1.27, 80, "compress"),(1.27, 80, 0.5*1.27, 1.27, 80, "tension")], #two sides restrained, constant #Top (no flange), bottom
         2:[(1.27, 10, 75-0.5*1.27, 1.27, "compress")], #one side restrained, constant stress #Flanges
         3:[(75, 1.27, 0.5*75, 1.27, 75-y_bar, "compress"),(11, 11, 11, 1.27)], #two sides restrained, linear varying stress #sides
-        4:[(11, 11, 11, 1.27),(11, 11, 11, 1.27)],
+        4:[(75, 1.27, 0.5*75, 1.27, 75, "N/A")],
         5:[] #don't care about buckling, glue tabs basically
     },
-    (2, 3):"hi"
+    (2, 3): {
+        1:[],
+        2:[],
+        3:[],
+        4:[],
+        5:[]
+    }
 }
 glue_list = [
     (10, 200) #length of glue strip, Q for that glue
@@ -141,6 +147,8 @@ for part_section in parts.items():
                 FOS_thin_plate = max_yield_stress_compress/(yield_crit)
             elif stress_mode == "tension":
                 FOS_thin_plate = max_yield_stress_tension/(yield_crit)
+            else:
+                print("ERROR: {stress_mode} not recognized as a valid stress mode")
             return_dict[f"FOS_thin_plate (piece is {sub_piece}): "] = FOS_thin_plate
 
 for tuple in return_dict.items():
