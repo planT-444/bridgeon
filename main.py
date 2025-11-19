@@ -124,14 +124,14 @@ for section_range, section_dict in parts.items():
     #check glue with shear
     for glue_tab in section_dict['glue_list']:
         b, Q = glue_tab
-        print(b, Q)
+        print(f"b is {b}, Q is {Q}")
         FOS_glue = max_shear_stress_glue/(shear_max*Q/(I*b))
         return_dict[f"section [{x_start} to {x_end}] FOS_glue (glue_tab is {glue_tab}): "] = FOS_glue
 
     #check centroidal axis with shear
     Q = section_dict['centroidal_Q']
     b = section_dict['centroidal_b']
-    FOS_CA_shear = shear_max*Q/(I*b)
+    FOS_CA_shear = max_shear_stress_matboard/(shear_max*Q/(I*b))
     return_dict[f"section [{x_start} to {x_end}] FOS_CA_shear: "] = FOS_CA_shear
 
     #iterate over all failure types for this section of interest defined from x_start, x_end
@@ -168,4 +168,4 @@ for tup in return_dict.items():
     print(tup[0], tup[1])
 
 print(parts[(0, 1201)]['glue_list'][0][1])
-print(parts[(0, 1201)]['centroidal_Q'])
+print(f"centroidal Q is {parts[(0, 1201)]['centroidal_Q']}")
