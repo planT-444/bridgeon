@@ -103,7 +103,7 @@ for section_range, section_dict in parts.items():
     loc_shear_max = np.argmax(shear_env[x_start_i: x_end_i])
     print(f"location of max moment is {loc_moment_max}, location of max shear is {loc_shear_max}")
 
-    print(moment_max, shear_max)
+    print(f"max moment is {moment_max}, max shear is {shear_max}")
 
     #check FOS for flexural stress (compression)
     y_bar = y_bars[section_range]
