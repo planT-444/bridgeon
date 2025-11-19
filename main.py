@@ -136,7 +136,7 @@ for section_range, section_dict in parts.items():
         #iterate over all subpieces for this section of interest defined from x_start, x_end
         for sub_piece in sub_piece_list: 
             t, b = sub_piece
-            return_dict_key = f"FOS_thin_plate_shear (buckling mode {buckling_mode}, piece is {sub_piece}): "
+            return_dict_key = f"FOS_thin_plate (buckling mode {buckling_mode}, piece is {sub_piece}): "
 
             if buckling_mode == 4: # shear buckling
                 k=5
