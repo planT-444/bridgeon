@@ -1,5 +1,5 @@
 import numpy as np
-import cross_sectional_properties as xsection
+import xsection_util
 from envelope import generate_envelopes
 from constants import *
 
@@ -53,26 +53,26 @@ y_bars = {}
 Is = {}
 for section_range, section_dict in cross_sections.items():
     dimensions = (section_dict[k] for k in ('widths', 'heights', 'bottom_ys'))
-    y_bars[section_range] = xsection.y_bar(*dimensions)
-    Is[section_range] = xsection.I(*dimensions)
+    y_bars[section_range] = xsection_util.y_bar(*dimensions)
+    Is[section_range] = xsection_util.I(*dimensions)
 
 parts = {
     #(x_start, x_end)
     (0, 1201): {
-        'centroidal_Q': ,
-        'centroidal_b': ,
+        'centroidal_Q': -1,
+        'centroidal_b': -1,
         'glue_list': [
             (10, 200) #length of glue strip, Q for that glue
         ],
+        'diaphragm_dist': -1,
         'plate_buckling': { 
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
-            # (height, width, y_bottom_from_bottom, thickness, b, stress_mode)
-            1:[(tmat, 80, 75-0.5*tmat, tmat, 80, "compress"),(tmat, 80, 0.5*tmat, tmat, 80, "tension")], #two sides restrained, constant #Top (no flange), bottom
-            2:[(tmat, 10, 75-0.5*tmat, tmat, "compress")], #one side restrained, constant stress #Flanges
-            3:[(75, tmat, 0.5*75, tmat, 75-y_bars[(0,1201)], "compress")], #two sides restrained, linear varying stress #sides
-            4:[(75, tmat, 0.5*75, tmat, 75, "N/A")],
-            5:[] #don't care about buckling, glue tabs basically
+            # (thickness, b)
+            1:[(tmat, 80-tmat)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat, 10+tmat/2)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat, 75-y_bars[(0,1201)])], #two sides restrained, linear varying stress #sides
+            4:[(tmat, 75)],
         },
     }
 }
@@ -121,19 +121,15 @@ for section_range, section_dict in parts.items():
     for buckling_mode, sub_piece_list in plate_buckling_dict.items(): 
         #iterate over all subpieces for this section of interest defined from x_start, x_end
         for sub_piece in sub_piece_list: 
-            t = sub_piece[3]
-            b = sub_piece[4]
-            stress_mode = sub_piece[5]
-            if buckling_mode == 0:
-                #don't care about buckling
-                continue
-            # else, check for thin-plate shear buckling in subpiece
+            t, b = sub_piece
+            return_dict_key = f"FOS_thin_plate_shear (buckling mode {buckling_mode}, piece is {sub_piece}): "
+
             if buckling_mode == 4: # shear buckling
                 k=5
-                a = int(input("please enter a value for a (start x is {start_x}, end x is {end_x}): "))
+                a = section_dict['diaphragm_dist']
                 yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * ((t / b) ** 2 + (t / a) ** 2)
                 FOS_thin_plate_shear = max_shear_stress_matboard/(yield_crit)
-                return_dict[f"FOS_thin_plate_shear (piece is {sub_piece}): "] = FOS_thin_plate_shear
+                return_dict[return_dict_key] = FOS_thin_plate_shear
 
             #else, check for thin-plate buckling (non-shear)
             elif buckling_mode == 1: # Restrained on 2 sides, constant stress
@@ -146,13 +142,10 @@ for section_range, section_dict in parts.items():
                 k=6
                 yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
 
-            if stress_mode == "compress":
-                FOS_thin_plate = max_yield_stress_compress/(yield_crit)
-            elif stress_mode == "tension":
-                FOS_thin_plate = max_yield_stress_tension/(yield_crit)
-            else:
-                print(f"ERROR: {stress_mode} not recognized as a valid stress mode")
-            return_dict[f"FOS_thin_plate (piece is {sub_piece}): "] = FOS_thin_plate
+            
+            FOS_thin_plate = max_yield_stress_compress/(yield_crit)
+            
+            return_dict[return_dict_key] = FOS_thin_plate
 
 for tuple in return_dict.items():
     print(tuple[0], tuple[1])
