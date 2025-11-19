@@ -122,8 +122,8 @@ for part_section in parts.items():
     part_dict = part_section[1]
 
     #calculate I, y_bar from get_sectional_properties() <- note, uhhhh just input manually?
-    I = input("Please input I for the partition between {x_start} and {x_end}: ")
-    y_bar = input("Please input y_bar for the partition between {x_start} and {x_end}: ")
+    I = float(input("Please input I for the partition between {x_start} and {x_end}: "))
+    y_bar = float(input("Please input y_bar for the partition between {x_start} and {x_end}: "))
 
     #Create another vector within the partition
     #get the maximum moment from moment envelope in this partition
@@ -132,7 +132,9 @@ for part_section in parts.items():
     #shear_max =
 
     #check FOS for buckling in global compression
-    FOS_whole_flex_stress_compression = (max_yield_stress_compression) / (moment_max*y_compression_max/I)
+    y_compress_max = float(input("please input distance from top of beam to y_bar for this partion between {x_start} and {x_end}: "))
+    y_tension_max = float(input("please input distance from bottom of beam to y_bar for this partion between {x_start} and {x_end}: "))
+    FOS_whole_flex_stress_compression = (max_yield_stress_compress) / (moment_max*y_compress_max/I)
     return_dict[f"FOS_whole_flex_stress_compression (xstart is {x_start})"] = FOS_whole_flex_stress_compression
 
     #check FOS for buckling in yield compression
