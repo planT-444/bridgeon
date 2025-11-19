@@ -55,14 +55,17 @@ E = 4000 #Mpa
 
 return_dict = {}
 
+y_bar = 41.43
 parts = {
     (0, 2): { #(x_start, x_end)
-        #Failure type
-        1:[(11, 11, 11, 11),(11, 11, 11, 11)], #list of sub-pieces of tuple form (height, width, y_bottom_from_bottom, thickness)
-        2:[(11, 11, 11, 11),(11, 11, 11, 11)],
-        3:[(11, 11, 11, 11),(11, 11, 11, 11)],
-        4:[(11, 11, 11, 11),(11, 11, 11, 11)],
-        5:[(11, 11, 11, 11),(11, 11, 11, 11)] #don't care about buckling
+        #Key: Failure type
+        #Value: #list of sub-pieces of tuple form
+        # (height, width, y_bottom_from_bottom, thickness, b, stress_mode)
+        1:[(1.27, 80, 75-0.5*1.27, 1.27, 80, "compress"),(1.27, 80, 0.5*1.27, 1.27, 80, "tension")], #two sides restrained, constant #Top (no flange), bottom
+        2:[(1.27, 10, 75-0.5*1.27, 1.27, "compress")], #one side restrained, constant stress #Flanges
+        3:[(75, 1.27, 0.5*75, 1.27, 75-y_bar, "compress"),(11, 11, 11, 1.27)], #two sides restrained, linear varying stress #sides
+        4:[(11, 11, 11, 1.27),(11, 11, 11, 1.27)],
+        5:[] #don't care about buckling, glue tabs basically
     },
     (2, 3):"hi"
 }
@@ -109,6 +112,9 @@ for part_section in parts.items():
         sub_piece_list = tuple[1]
 
         for sub_piece in sub_piece_list: #iterate over all subpieces for this section of interest defined from x_start, x_end
+            t = sub_piece[3]
+            b = sub_piece[4]
+            stress_mode = sub_piece[5]
             if buckling_mode == 0:
                 #don't care about buckling
                 continue
@@ -131,7 +137,10 @@ for part_section in parts.items():
                 k=6
                 yield_crit = k * 3.14159 ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
 
-            FOS_thin_plate = max_yield_stress_compress/(yield_crit)
+            if stress_mode == "compress":
+                FOS_thin_plate = max_yield_stress_compress/(yield_crit)
+            elif stress_mode == "tension":
+                FOS_thin_plate = max_yield_stress_tension/(yield_crit)
             return_dict[f"FOS_thin_plate (piece is {sub_piece}): "] = FOS_thin_plate
 
 for tuple in return_dict.items():
