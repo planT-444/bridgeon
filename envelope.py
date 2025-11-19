@@ -22,9 +22,7 @@ TRAIN_LENGTH = wheel_xs[-1]
 wheel_loads = np.array([135/2, 135/2, 135/2, 135/2, 182/2, 182/2])
 
 train_start_cases = np.linspace(-TRAIN_LENGTH, BRIDGE_LENGTH, N)
-fig, (sfd, bmd) = plt.subplots(2, 1)
-# (-300, -400, 800)
-print(train_start_cases)
+fig, (sfd, bmd) = plt.subplots(2, 1, constrained_layout=True)
 for train_start in train_start_cases:
     load_xs = wheel_xs + train_start
     loads = np.array(wheel_loads)
@@ -75,10 +73,13 @@ for train_start in train_start_cases:
     sfd.plot(xs, shear_forces, label=str(train_start))
     bmd.plot(xs, bending_moments, label=str(train_start))
 
-fig.title(f"SFD and BMD for {N} loading cases across the bridge")
+
+fig.suptitle(f"SFD and BMD for {N} loading cases across the bridge")
 sfd.set_title("Shear Force Diagram")
-sfd.set_xlabel("")
-bmd.legend()
+sfd.set_xlabel("x (mm)")
+sfd.set_ylabel("V (N)")
+bmd.set_xlabel("x (mm)")
+bmd.set_ylabel("M (Nmm)")
 plt.show()
 
 
