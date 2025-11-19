@@ -80,9 +80,9 @@ parts = {
 
 xs, moment_env, shear_env = generate_envelopes(N, DELTA_X)
 
-for section_range, part_dict in parts.items():
+for section_range, section_dict in parts.items():
     x_start, x_end = section_range
-    plate_buckling_dict = part_dict['plate_buckling']
+    plate_buckling_dict = section_dict['plate_buckling']
     
     #Create another vector within the partition
     #get the maximum moment from moment envelope in this partition
@@ -105,15 +105,15 @@ for section_range, part_dict in parts.items():
     return_dict[f"FOS_whole_flex_stress_tension (xstart is {x_start})"] = FOS_whole_flex_stress_tension
 
     #check glue with shear
-    for glue_tab in part_dict['glue_list']:
+    for glue_tab in section_dict['glue_list']:
         b, Q = glue_tab
 
         FOS_glue = max_shear_stress_glue/(shear_max*Q/(I*b))
         return_dict[f"FOS_glue (glue_tab is {glue_tab}): "] = FOS_glue
 
     #check centroidal axis with shear
-    Q = part_dict['centroidal_Q']
-    b = part_dict['centroidal_b']
+    Q = section_dict['centroidal_Q']
+    b = section_dict['centroidal_b']
     FOS_CA_shear = shear_max*Q/(I*b)
     return_dict[f"FOS_CA_shear: "] = FOS_CA_shear
 
@@ -131,20 +131,20 @@ for section_range, part_dict in parts.items():
             if buckling_mode == 4: # shear buckling
                 k=5
                 a = int(input("please enter a value for a (start x is {start_x}, end x is {end_x}): "))
-                yield_crit = k * 3.14159 ** 2 * E / (12 * (1 - mu ** 2)) * ((t / b) ** 2 + (t / a) ** 2)
+                yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * ((t / b) ** 2 + (t / a) ** 2)
                 FOS_thin_plate_shear = max_shear_stress_matboard/(yield_crit)
                 return_dict[f"FOS_thin_plate_shear (piece is {sub_piece}): "] = FOS_thin_plate_shear
 
             #else, check for thin-plate buckling (non-shear)
             elif buckling_mode == 1: # Restrained on 2 sides, constant stress
                 k=4
-                yield_crit = k*3.14159**2*E/(12*(1-mu**2))*(t/b)**2
+                yield_crit = k*np.pi**2*E/(12*(1-mu**2))*(t/b)**2
             elif buckling_mode == 2: # Restrained on 1 side, constant stress
                 k=0.425
-                yield_crit = k*3.14159**2*E/(12*(1-mu**2))*(t/b)**2
+                yield_crit = k*np.pi**2*E/(12*(1-mu**2))*(t/b)**2
             elif buckling_mode == 3: # Restrained on 2 sides, linear varying stress
                 k=6
-                yield_crit = k * 3.14159 ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
+                yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
 
             if stress_mode == "compress":
                 FOS_thin_plate = max_yield_stress_compress/(yield_crit)
