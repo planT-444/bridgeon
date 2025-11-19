@@ -87,7 +87,7 @@ parts = {
 
 
 # xs, moment_env, shear_env = generate_envelopes(1, DELTA_X)
-xs, moment_env, shear_env = generate_envelopes(N, DELTA_X)
+xs, shear_env, moment_env, = generate_envelopes(N, DELTA_X)
 
 for section_range, section_dict in parts.items():
     x_start, x_end = section_range
