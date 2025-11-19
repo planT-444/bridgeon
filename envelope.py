@@ -11,7 +11,7 @@ def solve_reactions(load_xs, loads):
 def is_close(targetx, candidatex, delta_x):
     return targetx - delta_x/2 <= candidatex < targetx + delta_x/2
 
-def generate_envelopes(n, delta_x):
+def generate_envelopes(n, delta_x, plot=False):
     fig, (sfd, bmd) = plt.subplots(2, 1, constrained_layout=True)
 
     wheel_xs = np.cumsum([52, 176, 164, 176, 164, 176]) - 52
@@ -23,6 +23,7 @@ def generate_envelopes(n, delta_x):
     all_bending_moments = np.empty(n, dtype=object)
 
     train_start_cases = np.linspace(-TRAIN_LENGTH, BRIDGE_LENGTH, n)
+    case_we_know = (172,)
     case_i = 0
     for train_start in train_start_cases:
         load_xs = wheel_xs + train_start
@@ -69,9 +70,9 @@ def generate_envelopes(n, delta_x):
         # print("AAAAAA")
         # print(shear_forces)
         # print(bending_moments)
-
-        sfd.plot(xs, shear_forces)
-        bmd.plot(xs, bending_moments)
+        if plot:
+            sfd.plot(xs, shear_forces)
+            bmd.plot(xs, bending_moments)
 
         all_shears_forces[case_i] = shear_forces
         all_bending_moments[case_i] = bending_moments
@@ -82,22 +83,24 @@ def generate_envelopes(n, delta_x):
     shear_envelope = np.max(shear_stack, axis = 0)
     moment_envelope = np.max(moment_stack, axis = 0)
 
-    sfd.plot(xs, shear_envelope, label = "Shear force envelope", color="black")
-    bmd.plot(xs, moment_envelope, label = "Bending moment envelope")
+    if plot:
+        sfd.plot(xs, shear_envelope, label = "Shear force envelope", color="black")
+        bmd.plot(xs, moment_envelope, label = "Bending moment envelope")
 
-    fig.suptitle(f"SFD and BMD for {n} loading cases across the bridge")
-    sfd.set_title("Shear Force Diagram")
-    sfd.legend()
-    sfd.set_xlabel("x (mm)")
-    sfd.set_ylabel("V (N)")
-    bmd.legend()
-    bmd.set_xlabel("x (mm)")
-    bmd.set_ylabel("M (Nmm)")
+        fig.suptitle(f"SFD and BMD for {n} loading cases across the bridge")
+        sfd.set_title("Shear Force Diagram")
+        sfd.legend()
+        sfd.set_xlabel("x (mm)")
+        sfd.set_ylabel("V (N)")
+        bmd.legend()
+        bmd.set_xlabel("x (mm)")
+        bmd.set_ylabel("M (Nmm)")
 
-    plt.show()
+        plt.show()
 
     return xs, shear_envelope, moment_envelope
 
 if __name__ == '__main__':
     generate_envelopes(100, 1)
+    
 

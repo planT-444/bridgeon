@@ -1,5 +1,5 @@
 import numpy as np
-import xsection_util
+import xsection_utils
 from envelope import generate_envelopes
 from constants import *
 
@@ -13,9 +13,9 @@ E = 4000 #Mpa
 return_dict = {}
 
 #top, bottom, flange left, flange right, left side, right side, left glue tab, right glue tab
+# don't use negative areas
 cross_sections = {
     (0,1201): {
-        'total_height': 75+tmat,
         'heights': np.array([
             tmat,
             tmat,
@@ -52,19 +52,27 @@ cross_sections = {
 y_bars = {}
 Is = {}
 for section_range, section_dict in cross_sections.items():
-    dimensions = (section_dict[k] for k in ('widths', 'heights', 'bottom_ys'))
-    y_bars[section_range] = xsection_util.y_bar(*dimensions)
-    Is[section_range] = xsection_util.I(*dimensions)
+    dimensions = xsection_utils.get_dimensions(cross_sections, section_range)
+    y_bars[section_range] = xsection_utils.y_bar(*dimensions)
+    Is[section_range] = xsection_utils.I(*dimensions)
 
 parts = {
     #(x_start, x_end)
     (0, 1201): {
-        'centroidal_Q': -1,
-        'centroidal_b': -1,
+        'centroidal_b': 2 * tmat,
+        'centroidal_Q': xsection_utils.Q(
+            *xsection_utils.get_dimensions(cross_sections, (0, 1201)),
+            y_bars[(0,1201)] # type: ignore
+        ),
         'glue_list': [
-            (10, 200) #length of glue strip, Q for that glue
+            (10, 
+            xsection_utils.Q(
+                *xsection_utils.get_dimensions(cross_sections, (0, 1201)),
+                75 # type: ignore
+            )
+            ) #length of glue strip, Q for that glue
         ],
-        'diaphragm_dist': -1,
+        'diaphragm_dist': 1200,
         'plate_buckling': { 
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
@@ -78,24 +86,30 @@ parts = {
 }
 
 
+# xs, moment_env, shear_env = generate_envelopes(1, DELTA_X)
 xs, moment_env, shear_env = generate_envelopes(N, DELTA_X)
 
 for section_range, section_dict in parts.items():
     x_start, x_end = section_range
     plate_buckling_dict = section_dict['plate_buckling']
     
-    #Create another vector within the partition
-    #get the maximum moment from moment envelope in this partition
+    # partition bounds
     x_start_i = x_start // DELTA_X
     x_end_i = x_end // DELTA_X
+
     moment_max = np.max(moment_env[x_start_i: x_end_i])
-    #get the maximum shear from shear envelope in this partition
     shear_max = np.max(shear_env[x_start_i: x_end_i])
+
+    print(moment_max, shear_max)
 
     #check FOS for flexural stress (compression)
     y_bar = y_bars[section_range]
     I = Is[section_range]
-    y_compress_max = cross_sections[section_range]['total_height'] - y_bar
+    y_compress_max = (
+        xsection_utils.total_height(
+            *xsection_utils.get_dimensions(cross_sections, section_range)
+        ) - y_bar
+    )
     y_tension_max = y_bar
     FOS_whole_flex_stress_compression = (max_yield_stress_compress) / (moment_max*y_compress_max/I)
     return_dict[f"FOS_whole_flex_stress_compression (xstart is {x_start})"] = FOS_whole_flex_stress_compression
@@ -107,7 +121,7 @@ for section_range, section_dict in parts.items():
     #check glue with shear
     for glue_tab in section_dict['glue_list']:
         b, Q = glue_tab
-
+        print(b, Q)
         FOS_glue = max_shear_stress_glue/(shear_max*Q/(I*b))
         return_dict[f"FOS_glue (glue_tab is {glue_tab}): "] = FOS_glue
 
@@ -149,3 +163,6 @@ for section_range, section_dict in parts.items():
 
 for tup in return_dict.items():
     print(tup[0], tup[1])
+
+print(parts[(0, 1201)]['glue_list'][0][1])
+print(parts[(0, 1201)]['centroidal_Q'])
