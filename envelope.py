@@ -13,18 +13,16 @@ def is_close(targetx, candidatex, delta_x):
 
 def generate_envelopes(n, delta_x):
     fig, (sfd, bmd) = plt.subplots(2, 1, constrained_layout=True)
-    N = n
-    DELTA_X = delta_x
 
     wheel_xs = np.cumsum([52, 176, 164, 176, 164, 176]) - 52
     TRAIN_LENGTH = wheel_xs[-1]
     wheel_loads = np.array([135/2, 135/2, 135/2, 135/2, 182/2, 182/2])
 
-    xs = np.arange(0, BRIDGE_LENGTH + 1, DELTA_X)
-    all_shears_forces = np.empty(N, dtype=object)
-    all_bending_moments = np.empty(N, dtype=object)
+    xs = np.arange(0, BRIDGE_LENGTH + 1, delta_x)
+    all_shears_forces = np.empty(n, dtype=object)
+    all_bending_moments = np.empty(n, dtype=object)
 
-    train_start_cases = np.linspace(-TRAIN_LENGTH, BRIDGE_LENGTH, N)
+    train_start_cases = np.linspace(-TRAIN_LENGTH, BRIDGE_LENGTH, n)
     case_i = 0
     for train_start in train_start_cases:
         load_xs = wheel_xs + train_start
@@ -66,7 +64,7 @@ def generate_envelopes(n, delta_x):
         cur_bending_moment = 0
         for i in range(len(xs)):
             bending_moments[i] = cur_bending_moment
-            cur_bending_moment += DELTA_X * shear_forces[i]
+            cur_bending_moment += delta_x * shear_forces[i]
         
         # print("AAAAAA")
         # print(shear_forces)
@@ -87,7 +85,7 @@ def generate_envelopes(n, delta_x):
     sfd.plot(xs, shear_envelope, label = "Shear force envelope", color="black")
     bmd.plot(xs, moment_envelope, label = "Bending moment envelope")
 
-    fig.suptitle(f"SFD and BMD for {N} loading cases across the bridge")
+    fig.suptitle(f"SFD and BMD for {n} loading cases across the bridge")
     sfd.set_title("Shear Force Diagram")
     sfd.legend()
     sfd.set_xlabel("x (mm)")

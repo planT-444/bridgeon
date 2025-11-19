@@ -1,8 +1,7 @@
 import numpy as np
 import cross_sectional_properties as xsection
 from envelope import generate_envelopes
-
-x_value_list, bmd_env_list, sfd_env_list = generate_envelopes(100, 1)
+from constants import *
 
 max_yield_stress_compress = 6 #MPa
 max_yield_stress_tension = 30 #MPa
@@ -16,23 +15,24 @@ return_dict = {}
 #top, bottom, flange left, flange right, left side, right side, left glue tab, right glue tab
 cross_sections = {
     (0,1201): {
+        'total_height': 75+tmat,
         'heights': np.array([
-            1.27,
-            1.27,
-            1.27,
-            1.27,
-            75-1.27,
-            75-1.27,
-            1.27,
-            1.27,
+            tmat,
+            tmat,
+            tmat,
+            tmat,
+            75-tmat,
+            75-tmat,
+            tmat,
+            tmat,
         ]),
         'widths': np.array([
             80,
             80,
             10,
             10,
-            1.27,
-            1.27,
+            tmat,
+            tmat,
             5,
             5
         ]),
@@ -41,87 +41,86 @@ cross_sections = {
             0,
             75,
             75,
-            1.27,
-            1.27,
-            75-1.27,
-            75-1.27
+            tmat,
+            tmat,
+            75-tmat,
+            75-tmat
         ])
     }
 }
 
-y_bar = {}
-I = {}
+y_bars = {}
+Is = {}
 for section_range, section_dict in cross_sections.items():
     dimensions = (section_dict[k] for k in ('widths', 'heights', 'bottom_ys'))
-    y_bar[section_range] = xsection.y_bar(*dimensions)
-    I[section_range] = xsection.I(*dimensions)
+    y_bars[section_range] = xsection.y_bar(*dimensions)
+    Is[section_range] = xsection.I(*dimensions)
 
 parts = {
-    (0, 1201): { #(x_start, x_end)
-        #Key: Failure type
-        #Value: #list of sub-pieces of tuple form
-        # (height, width, y_bottom_from_bottom, thickness, b, stress_mode)
-        1:[(1.27, 80, 75-0.5*1.27, 1.27, 80, "compress"),(1.27, 80, 0.5*1.27, 1.27, 80, "tension")], #two sides restrained, constant #Top (no flange), bottom
-        2:[(1.27, 10, 75-0.5*1.27, 1.27, "compress")], #one side restrained, constant stress #Flanges
-        3:[(75, 1.27, 0.5*75, 1.27, 75-y_bar[(0,1201)], "compress")], #two sides restrained, linear varying stress #sides
-        4:[(75, 1.27, 0.5*75, 1.27, 75, "N/A")],
-        5:[] #don't care about buckling, glue tabs basically
-    },
-    # (2, 3): {
-    #     1:[],
-    #     2:[],
-    #     3:[],
-    #     4:[],
-    #     5:[]
-    # }
+    #(x_start, x_end)
+    (0, 1201): {
+        'centroidal_Q': ,
+        'centroidal_b': ,
+        'glue_list': [
+            (10, 200) #length of glue strip, Q for that glue
+        ],
+        'plate_buckling': { 
+            #Key: Failure type
+            #Value: #list of sub-pieces of tuple form
+            # (height, width, y_bottom_from_bottom, thickness, b, stress_mode)
+            1:[(tmat, 80, 75-0.5*tmat, tmat, 80, "compress"),(tmat, 80, 0.5*tmat, tmat, 80, "tension")], #two sides restrained, constant #Top (no flange), bottom
+            2:[(tmat, 10, 75-0.5*tmat, tmat, "compress")], #one side restrained, constant stress #Flanges
+            3:[(75, tmat, 0.5*75, tmat, 75-y_bars[(0,1201)], "compress")], #two sides restrained, linear varying stress #sides
+            4:[(75, tmat, 0.5*75, tmat, 75, "N/A")],
+            5:[] #don't care about buckling, glue tabs basically
+        },
+    }
 }
-glue_list = [
-    (10, 200) #length of glue strip, Q for that glue
-]
 
-for part_section in parts.items():
-    x_start, x_end = part_section[0]
-    part_dict = part_section[1]
 
-    #calculate I, y_bar from get_sectional_properties() <- note, uhhhh just input manually?
-    I = float(input("Please input I for the partition between {x_start} and {x_end}: "))
-    y_bar = float(input("Please input y_bar for the partition between {x_start} and {x_end}: "))
+xs, moment_env, shear_env = generate_envelopes(N, DELTA_X)
 
+for section_range, part_dict in parts.items():
+    x_start, x_end = section_range
+    plate_buckling_dict = part_dict['plate_buckling']
+    
     #Create another vector within the partition
     #get the maximum moment from moment envelope in this partition
-    #moment_max =
+    x_start_i = x_start // DELTA_X
+    x_end_i = x_end // DELTA_X
+    moment_max = np.max(moment_env[x_start_i: x_end_i])
     #get the maximum shear from shear envelope in this partition
-    #shear_max =
+    shear_max = np.max(shear_env[x_start_i: x_end_i])
 
-    #check FOS for buckling in global compression
-    y_compress_max = float(input("please input distance from top of beam to y_bar for this partion between {x_start} and {x_end}: "))
-    y_tension_max = float(input("please input distance from bottom of beam to y_bar for this partion between {x_start} and {x_end}: "))
+    #check FOS for flexural stress (compression)
+    y_bar = y_bars[section_range]
+    I = Is[section_range]
+    y_compress_max = cross_sections[section_range]['total_height'] - y_bar
+    y_tension_max = y_bar
     FOS_whole_flex_stress_compression = (max_yield_stress_compress) / (moment_max*y_compress_max/I)
     return_dict[f"FOS_whole_flex_stress_compression (xstart is {x_start})"] = FOS_whole_flex_stress_compression
 
-    #check FOS for buckling in yield compression
+    #check FOS for flexural stress (tension)
     FOS_whole_flex_stress_tension = (max_yield_stress_tension)/ (moment_max*y_tension_max/I)
     return_dict[f"FOS_whole_flex_stress_tension (xstart is {x_start})"] = FOS_whole_flex_stress_tension
 
     #check glue with shear
-    for glue_tab in glue_list:
-        b = glue_tab[0]
-        Q = glue_tab[1]
+    for glue_tab in part_dict['glue_list']:
+        b, Q = glue_tab
 
         FOS_glue = max_shear_stress_glue/(shear_max*Q/(I*b))
         return_dict[f"FOS_glue (glue_tab is {glue_tab}): "] = FOS_glue
 
     #check centroidal axis with shear
-    Q = int(input("Please enter Q (mm³) at the centroidal axis: "))
-    b = int(input("Please enter b (mm) at the centroidal axis: "))
+    Q = part_dict['centroidal_Q']
+    b = part_dict['centroidal_b']
     FOS_CA_shear = shear_max*Q/(I*b)
-    return_dict[f"FOS_CA_shear: "] = FOS_glue
+    return_dict[f"FOS_CA_shear: "] = FOS_CA_shear
 
-    for tuple in part_dict.items(): #iterate over all failure types for this section of interest defined from x_start, x_end
-        buckling_mode = tuple[0]
-        sub_piece_list = tuple[1]
-
-        for sub_piece in sub_piece_list: #iterate over all subpieces for this section of interest defined from x_start, x_end
+    #iterate over all failure types for this section of interest defined from x_start, x_end
+    for buckling_mode, sub_piece_list in plate_buckling_dict.items(): 
+        #iterate over all subpieces for this section of interest defined from x_start, x_end
+        for sub_piece in sub_piece_list: 
             t = sub_piece[3]
             b = sub_piece[4]
             stress_mode = sub_piece[5]

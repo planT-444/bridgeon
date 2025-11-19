@@ -1,2 +1,4 @@
 BRIDGE_LENGTH = 1200
-T = 1.27
+tmat = 1.27
+N = 100
+DELTA_X = 1
