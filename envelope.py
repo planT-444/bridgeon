@@ -2,106 +2,106 @@ import numpy as np
 import matplotlib.pyplot as plt
 from constants import *
 
-def in_bounds(x):
-    return 0 <= x <= BRIDGE_LENGTH
-
 def solve_reactions(load_xs, loads):
     # [1 1; left_reaction_x right_reaction_x]
     reaction_matrix = np.array([[1, 1], [0, BRIDGE_LENGTH]])
     loads_and_moment_loads = np.array([sum(loads), sum(loads * load_xs)])
     return np.linalg.solve(reaction_matrix, loads_and_moment_loads)
 
-def is_close(targetx, candidatex):
-    return targetx - DELTA_X/2 <= candidatex < targetx + DELTA_X/2
+def is_close(targetx, candidatex, delta_x):
+    return targetx - delta_x/2 <= candidatex < targetx + delta_x/2
 
-fig, (sfd, bmd) = plt.subplots(2, 1, constrained_layout=True)
-N = 100
-DELTA_X = 1
+def generate_envelopes(n, delta_x):
+    fig, (sfd, bmd) = plt.subplots(2, 1, constrained_layout=True)
+    N = n
+    DELTA_X = delta_x
 
-wheel_xs = np.cumsum([52, 176, 164, 176, 164, 176]) - 52
-TRAIN_LENGTH = wheel_xs[-1]
-wheel_loads = np.array([135/2, 135/2, 135/2, 135/2, 182/2, 182/2])
+    wheel_xs = np.cumsum([52, 176, 164, 176, 164, 176]) - 52
+    TRAIN_LENGTH = wheel_xs[-1]
+    wheel_loads = np.array([135/2, 135/2, 135/2, 135/2, 182/2, 182/2])
 
-all_shears_forces = np.empty(N, dtype=object)
-all_bending_moments = np.empty(N, dtype=object)
+    all_shears_forces = np.empty(N, dtype=object)
+    all_bending_moments = np.empty(N, dtype=object)
 
-train_start_cases = np.linspace(-TRAIN_LENGTH, BRIDGE_LENGTH, N)
-case_i = 0
-for train_start in train_start_cases:
-    load_xs = wheel_xs + train_start
-    loads = np.array(wheel_loads)
-    # print(load_xs)
-    # print(loads)
-    lower_i = 0
-    upper_i = len(load_xs)
-    for i in range(len(load_xs)):
-        if load_xs[i] < 0:
-            lower_i = i + 1
-        if load_xs[i] > BRIDGE_LENGTH:
-            upper_i = i
-            break
-    load_xs = load_xs[lower_i:upper_i]
-    loads = loads[lower_i:upper_i]
-    
-    # print(load_xs)
-    # print(loads)
-    left_reaction, right_reaction = solve_reactions(load_xs, loads)
-    
-    all_forces = np.concatenate([[left_reaction], -loads, [right_reaction]])
-    all_force_xs = np.concatenate([[0], load_xs, [BRIDGE_LENGTH]])
-    
-    # print(all_force_xs)
-    # print(all_forces)
-    
-    xs = np.arange(0, BRIDGE_LENGTH + 1, DELTA_X)
-    shear_forces = np.zeros(len(xs))
-    cur_shear_force = 0
-    cur_force_i = 0
-    for i in range(len(xs)):
-        x = xs[i]
-        while cur_force_i < len(all_forces) and is_close(x, all_force_xs[cur_force_i]):
-            cur_shear_force += all_forces[cur_force_i]
-            cur_force_i += 1
-        shear_forces[i] = cur_shear_force
-    
-    bending_moments = np.zeros(len(xs))
-    cur_bending_moment = 0
-    for i in range(len(xs)):
-        bending_moments[i] = cur_bending_moment
-        cur_bending_moment += DELTA_X * shear_forces[i]
-    
-    # print("AAAAAA")
-    # print(shear_forces)
-    # print(bending_moments)
+    train_start_cases = np.linspace(-TRAIN_LENGTH, BRIDGE_LENGTH, N)
+    case_i = 0
+    for train_start in train_start_cases:
+        load_xs = wheel_xs + train_start
+        loads = np.array(wheel_loads)
+        # print(load_xs)
+        # print(loads)
+        lower_i = 0
+        upper_i = len(load_xs)
+        for i in range(len(load_xs)):
+            if load_xs[i] < 0:
+                lower_i = i + 1
+            if load_xs[i] > BRIDGE_LENGTH:
+                upper_i = i
+                break
+        load_xs = load_xs[lower_i:upper_i]
+        loads = loads[lower_i:upper_i]
+        
+        # print(load_xs)
+        # print(loads)
+        left_reaction, right_reaction = solve_reactions(load_xs, loads)
+        
+        all_forces = np.concatenate([[left_reaction], -loads, [right_reaction]])
+        all_force_xs = np.concatenate([[0], load_xs, [BRIDGE_LENGTH]])
+        
+        # print(all_force_xs)
+        # print(all_forces)
+        
+        xs = np.arange(0, BRIDGE_LENGTH + 1, DELTA_X)
+        shear_forces = np.zeros(len(xs))
+        cur_shear_force = 0
+        cur_force_i = 0
+        for i in range(len(xs)):
+            x = xs[i]
+            while cur_force_i < len(all_forces) and is_close(x, all_force_xs[cur_force_i], delta_x):
+                cur_shear_force += all_forces[cur_force_i]
+                cur_force_i += 1
+            shear_forces[i] = cur_shear_force
+        
+        bending_moments = np.zeros(len(xs))
+        cur_bending_moment = 0
+        for i in range(len(xs)):
+            bending_moments[i] = cur_bending_moment
+            cur_bending_moment += DELTA_X * shear_forces[i]
+        
+        # print("AAAAAA")
+        # print(shear_forces)
+        # print(bending_moments)
 
-    sfd.plot(xs, shear_forces)
-    bmd.plot(xs, bending_moments)
+        sfd.plot(xs, shear_forces)
+        bmd.plot(xs, bending_moments)
 
-    all_shears_forces[case_i] = shear_forces
-    all_bending_moments[case_i] = bending_moments
-    case_i += 1
+        all_shears_forces[case_i] = shear_forces
+        all_bending_moments[case_i] = bending_moments
+        case_i += 1
 
-shear_stack = np.stack(all_shears_forces, axis = 0)
-moment_stack = np.stack(all_bending_moments, axis = 0)
-shear_max_envelope = np.max(shear_stack, axis = 0)
-shear_min_envelope = np.min(shear_stack, axis = 0)
-moment_envelope = np.max(moment_stack, axis = 0)
+    shear_stack = np.stack(all_shears_forces, axis = 0) # type: ignore
+    moment_stack = np.stack(all_bending_moments, axis = 0) # type: ignore
+    shear_max_envelope = np.max(shear_stack, axis = 0)
+    shear_min_envelope = np.min(shear_stack, axis = 0)
+    moment_envelope = np.max(moment_stack, axis = 0)
 
-sfd.plot(xs, shear_max_envelope, label = "Shear force envelope (upper)")
-sfd.plot(xs, shear_min_envelope, label = "Shear force envelope (lower)")
-bmd.plot(xs, moment_envelope, label = "Bending moment envelope")
+    sfd.plot(xs, shear_max_envelope, label = "Shear force envelope (upper)")
+    sfd.plot(xs, shear_min_envelope, label = "Shear force envelope (lower)")
+    bmd.plot(xs, moment_envelope, label = "Bending moment envelope")
 
-fig.suptitle(f"SFD and BMD for {N} loading cases across the bridge")
-sfd.set_title("Shear Force Diagram")
-sfd.legend()
-sfd.set_xlabel("x (mm)")
-sfd.set_ylabel("V (N)")
-bmd.legend()
-bmd.set_xlabel("x (mm)")
-bmd.set_ylabel("M (Nmm)")
+    fig.suptitle(f"SFD and BMD for {N} loading cases across the bridge")
+    sfd.set_title("Shear Force Diagram")
+    sfd.legend()
+    sfd.set_xlabel("x (mm)")
+    sfd.set_ylabel("V (N)")
+    bmd.legend()
+    bmd.set_xlabel("x (mm)")
+    bmd.set_ylabel("M (Nmm)")
 
-plt.show()
+    plt.show()
 
+    return shear_max_envelope, shear_min_envelope, moment_envelope
 
-
+if __name__ == '__main__':
+    generate_envelopes(100, 1)
 
