@@ -14,6 +14,7 @@ def solve_reactions(load_xs, loads):
 def is_close(targetx, candidatex):
     return targetx - DELTA_X/2 <= candidatex < targetx + DELTA_X/2
 
+fig, (sfd, bmd) = plt.subplots(2, 1, constrained_layout=True)
 N = 100
 DELTA_X = 1
 
@@ -21,8 +22,11 @@ wheel_xs = np.cumsum([52, 176, 164, 176, 164, 176]) - 52
 TRAIN_LENGTH = wheel_xs[-1]
 wheel_loads = np.array([135/2, 135/2, 135/2, 135/2, 182/2, 182/2])
 
+all_shears_forces = np.empty(N, dtype=object)
+all_bending_moments = np.empty(N, dtype=object)
+
 train_start_cases = np.linspace(-TRAIN_LENGTH, BRIDGE_LENGTH, N)
-fig, (sfd, bmd) = plt.subplots(2, 1, constrained_layout=True)
+case_i = 0
 for train_start in train_start_cases:
     load_xs = wheel_xs + train_start
     loads = np.array(wheel_loads)
@@ -70,16 +74,32 @@ for train_start in train_start_cases:
     # print(shear_forces)
     # print(bending_moments)
 
-    sfd.plot(xs, shear_forces, label=str(train_start))
-    bmd.plot(xs, bending_moments, label=str(train_start))
+    sfd.plot(xs, shear_forces)
+    bmd.plot(xs, bending_moments)
 
+    all_shears_forces[case_i] = shear_forces
+    all_bending_moments[case_i] = bending_moments
+    case_i += 1
+
+shear_stack = np.stack(all_shears_forces, axis = 0)
+moment_stack = np.stack(all_bending_moments, axis = 0)
+shear_max_envelope = np.max(shear_stack, axis = 0)
+shear_min_envelope = np.min(shear_stack, axis = 0)
+moment_envelope = np.max(moment_stack, axis = 0)
+
+sfd.plot(xs, shear_max_envelope, label = "Shear force envelope (upper)")
+sfd.plot(xs, shear_min_envelope, label = "Shear force envelope (lower)")
+bmd.plot(xs, moment_envelope, label = "Bending moment envelope")
 
 fig.suptitle(f"SFD and BMD for {N} loading cases across the bridge")
 sfd.set_title("Shear Force Diagram")
+sfd.legend()
 sfd.set_xlabel("x (mm)")
 sfd.set_ylabel("V (N)")
+bmd.legend()
 bmd.set_xlabel("x (mm)")
 bmd.set_ylabel("M (Nmm)")
+
 plt.show()
 
 
