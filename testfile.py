@@ -101,7 +101,7 @@ parts = {
         # (height, width, y_bottom_from_bottom, thickness, b, stress_mode)
         1:[(1.27, 80, 75-0.5*1.27, 1.27, 80, "compress"),(1.27, 80, 0.5*1.27, 1.27, 80, "tension")], #two sides restrained, constant #Top (no flange), bottom
         2:[(1.27, 10, 75-0.5*1.27, 1.27, "compress")], #one side restrained, constant stress #Flanges
-        3:[(75, 1.27, 0.5*75, 1.27, 75-y_bar, "compress"),(11, 11, 11, 1.27)], #two sides restrained, linear varying stress #sides
+        3:[(75, 1.27, 0.5*75, 1.27, 75-y_bar, "compress")], #two sides restrained, linear varying stress #sides
         4:[(75, 1.27, 0.5*75, 1.27, 75, "N/A")],
         5:[] #don't care about buckling, glue tabs basically
     },
