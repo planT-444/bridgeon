@@ -90,15 +90,13 @@ for part_section in parts.items():
     #FOS_whole_flex_stress_tension = (max_yield_stress_tension)/ (moment_max*y_tension_max/I)
     #return_dict[f"FOS_whole_flex_stress_tension (xstart is {x_start})"] = FOS_whole_flex_stress_tension
 
-    ##NOTE: Calculate SHEAR FORCES AT CA
-
     #check glue with shear
     for glue_tab in glue_list:
         b = glue_tab[0]
         Q = glue_tab[1]
 
         FOS_glue = max_shear_stress_glue/(shear_max*Q/(I*b))
-        return_dict[f"FOS_glue (glue_tab is {glue_tab})"] = FOS_glue
+        return_dict[f"FOS_glue (glue_tab is {glue_tab}): "] = FOS_glue
 
     #check centroidal axis with shear
     Q = int(input("Please enter Q (mm³) at the centroidal axis: "))
@@ -110,17 +108,17 @@ for part_section in parts.items():
         buckling_mode = tuple[0]
         sub_piece_list = tuple[1]
 
-        for sub_piece in sub_piece_list: #iterate over all subparts for this section of interest defined from x_start, x_end
+        for sub_piece in sub_piece_list: #iterate over all subpieces for this section of interest defined from x_start, x_end
             if buckling_mode == 0:
                 #don't care about buckling
                 continue
-            # else, check for thin-plate shear buckling
+            # else, check for thin-plate shear buckling in subpiece
             if buckling_mode == 4: # shear buckling
                 k=5
                 a = int(input("please enter a value for a (start x is {start_x}, end x is {end_x}): "))
                 yield_crit = k * 3.14159 ** 2 * E / (12 * (1 - mu ** 2)) * ((t / b) ** 2 + (t / a) ** 2)
                 FOS_thin_plate_shear = max_shear_stress_matboard/(yield_crit)
-                return_dict[f"FOS_thin_plate_shear (glue_tab is {glue_tab})"] = FOS_glue
+                return_dict[f"FOS_thin_plate_shear (piece is {sub_piece}): "] = FOS_thin_plate_shear
 
             #else, check for thin-plate buckling (non-shear)
             elif buckling_mode == 1: # Restrained on 2 sides, constant stress
@@ -133,9 +131,8 @@ for part_section in parts.items():
                 k=6
                 yield_crit = k * 3.14159 ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
 
+            FOS_thin_plate = max_yield_stress_compress/(yield_crit)
+            return_dict[f"FOS_thin_plate (piece is {sub_piece}): "] = FOS_thin_plate
 
-            FOS_thin_plate =
-
-
-
-
+for tuple in return_dict.items():
+    print(tuple[0], tuple[1])
