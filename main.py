@@ -99,6 +99,9 @@ for section_range, section_dict in parts.items():
 
     moment_max = np.max(moment_env[x_start_i: x_end_i])
     shear_max = np.max(shear_env[x_start_i: x_end_i])
+    loc_moment_max = np.argmax(moment_env[x_start_i: x_end_i])
+    loc_shear_max = np.argmax(shear_env[x_start_i: x_end_i])
+    print(f"location of max moment is {loc_moment_max}, location of max shear is {loc_shear_max}")
 
     print(moment_max, shear_max)
 
