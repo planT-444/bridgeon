@@ -79,14 +79,12 @@ def generate_envelopes(n, delta_x):
         all_bending_moments[case_i] = bending_moments
         case_i += 1
 
-    shear_stack = np.stack(all_shears_forces, axis = 0) # type: ignore
+    shear_stack = np.abs(np.stack(all_shears_forces, axis = 0)) # type: ignore
     moment_stack = np.stack(all_bending_moments, axis = 0) # type: ignore
-    shear_max_envelope = np.max(shear_stack, axis = 0)
-    shear_min_envelope = np.min(shear_stack, axis = 0)
+    shear_envelope = np.max(shear_stack, axis = 0)
     moment_envelope = np.max(moment_stack, axis = 0)
 
-    sfd.plot(xs, shear_max_envelope, label = "Shear force envelope (upper)")
-    sfd.plot(xs, shear_min_envelope, label = "Shear force envelope (lower)")
+    sfd.plot(xs, shear_envelope, label = "Shear force envelope", color="black")
     bmd.plot(xs, moment_envelope, label = "Bending moment envelope")
 
     fig.suptitle(f"SFD and BMD for {N} loading cases across the bridge")
@@ -100,7 +98,7 @@ def generate_envelopes(n, delta_x):
 
     plt.show()
 
-    return xs, shear_max_envelope, shear_min_envelope, moment_envelope
+    return xs, shear_envelope, moment_envelope
 
 if __name__ == '__main__':
     generate_envelopes(100, 1)
