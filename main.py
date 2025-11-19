@@ -147,5 +147,5 @@ for section_range, section_dict in parts.items():
             
             return_dict[return_dict_key] = FOS_thin_plate
 
-for tuple in return_dict.items():
-    print(tuple[0], tuple[1])
+for tup in return_dict.items():
+    print(tup[0], tup[1])
