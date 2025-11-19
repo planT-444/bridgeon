@@ -46,7 +46,73 @@ cross_sections = {
             75-tmat,
             75-tmat
         ])
+    },
+    (501, 700): {
+        'heights': np.array([
+            tmat,
+            tmat,
+            tmat,
+            tmat,
+            75-tmat,
+            75-tmat,
+            tmat,
+            tmat,
+        ]),
+        'widths': np.array([
+            80,
+            80,
+            10,
+            10,
+            tmat*2,
+            tmat*2,
+            5,
+            5
+        ]),
+        'bottom_ys': np.array([
+            75,
+            0,
+            75,
+            75,
+            tmat,
+            tmat,
+            75-tmat,
+            75-tmat
+        ])
+    },
+    (701, 1201): {
+        'heights': np.array([
+            tmat,
+            tmat,
+            tmat,
+            tmat,
+            75-tmat,
+            75-tmat,
+            tmat,
+            tmat,
+        ]),
+        'widths': np.array([
+            80,
+            80,
+            10,
+            10,
+            tmat,
+            tmat,
+            5,
+            5
+        ]),
+        'bottom_ys': np.array([
+            75,
+            0,
+            75,
+            75,
+            tmat,
+            tmat,
+            75-tmat,
+            75-tmat
+        ])
     }
+
+
 }
 
 y_bars = {}
@@ -82,7 +148,8 @@ parts = {
             3:[(tmat, 75-y_bars[(0,1201)])], #two sides restrained, linear varying stress #sides
             4:[(tmat, 75)],
         },
-    }
+    },
+    (501, 700)
 }
 
 
