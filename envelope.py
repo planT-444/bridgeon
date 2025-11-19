@@ -101,6 +101,6 @@ def generate_envelopes(n, delta_x, plot=False):
     return xs, shear_envelope, moment_envelope
 
 if __name__ == '__main__':
-    generate_envelopes(100, 1)
+    generate_envelopes(100, 1, plot=True)
     
 
