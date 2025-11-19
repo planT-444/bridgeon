@@ -61,8 +61,8 @@ heights = np.array([
     1.27,
     1.27,
     1.27,
-    75,
-    75,
+    75-1.27,
+    75-1.27,
     1.27,
     1.27,
 ])
@@ -78,20 +78,22 @@ widths = np.array([
 ])
 bottom_ys = np.array([
     75,
-    75,
-    75,
-    75,
     0,
-    0,
+    75,
+    75,
+    1.27,
+    1.27,
     75-1.27,
     75-1.27
 ])
 centroidal_axes = 0.5*heights + bottom_ys
 areas = heights*widths
 y_bar = np.sum(areas*centroidal_axes)/np.sum(areas)
-I = sum(widths*heights**3/12) + areas * (centroidal_axes-y_bar)**2
+I = np.sum(widths*heights**3/12) + np.sum(areas * (centroidal_axes-y_bar)**2)
+print(centroidal_axes)
+print(I, y_bar)
 
-y_bar = 41.43
+
 parts = {
     (0, 2): { #(x_start, x_end)
         #Key: Failure type
