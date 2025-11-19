@@ -50,21 +50,25 @@ max_yield_stress_compress = 6 #MPa
 max_yield_stress_tension = 30 #MPa
 max_shear_stress_matboard = 4 #MPa
 max_shear_stress_glue = 2 #MPa
-poisson_ratio = 0.2 #listed as unitless
+mu = 0.2 #listed as unitless
+E = 4000 #Mpa
 
 return_dict = {}
 
 parts = {
     (0, 2): { #(x_start, x_end)
         #Failure type
-        1:[(11, 11, 11),(11, 11, 11)], #list of sub-pieces of tuple form (height, width, y_bottom_from_bottom)
-        2:[(11, 11, 11),(11, 11, 11)],
-        3:[(11, 11, 11),(11, 11, 11)],
-        4:[(11, 11, 11),(11, 11, 11)],
-        5:[(11, 11, 11),(11, 11, 11)] #don't care about buckling
+        1:[(11, 11, 11, 11),(11, 11, 11, 11)], #list of sub-pieces of tuple form (height, width, y_bottom_from_bottom, thickness)
+        2:[(11, 11, 11, 11),(11, 11, 11, 11)],
+        3:[(11, 11, 11, 11),(11, 11, 11, 11)],
+        4:[(11, 11, 11, 11),(11, 11, 11, 11)],
+        5:[(11, 11, 11, 11),(11, 11, 11, 11)] #don't care about buckling
     },
     (2, 3):"hi"
 }
+glue_list = [
+    (10, 200) #length of glue strip, Q for that glue
+]
 
 for part_section in parts.items():
     x_start, x_end = part_section[0]
@@ -86,6 +90,39 @@ for part_section in parts.items():
     #FOS_whole_flex_stress_tension = (max_yield_stress_tension)/ (moment_max*y_tension_max/I)
     #return_dict[f"FOS_whole_flex_stress_tension (xstart is {x_start})"] = FOS_whole_flex_stress_tension
 
+    ##NOTE: Calculate SHEAR FORCES AT CA
+
+    #check glue with shear
+    for glue_tab in glue_list:
+        b = glue_tab[0]
+        Q = glue_tab[1]
+
+        FOS_glue = max_shear_stress_glue/(shear_max*Q/(I*b))
+        return_dict[f"FOS_glue (glue_tab is {glue_tab})"] = FOS_glue
+
+    #check centroidal axis with shear
+    Q = int(input("Please enter Q (mm³) at the centroidal axis: "))
+    b = int(input("Please enter b (mm) at the centroidal axis: "))
+    FOS_CA_shear = shear_max*Q/(I*b)
+    return_dict[f"FOS_CA_shear: "] = FOS_glue
+
     for item in part_dict.items():
-        failure_type = item[0]
+        buckling_mode = item[0]
         sub_piece_list = item[1]
+
+        if buckling_mode == 0:
+            #don't care about buckling
+            continue
+
+        #else, check for thin-plate buckling
+        elif buckling_mode == 1: # Restrained on all 4 sides
+            yield_crit = k*3.14159**2*E/(12*(1-mu**2))*(t/b)**2
+        elif buckling_mode == 2: #
+            pass
+        elif buckling_mode == 3:
+            pass
+        elif buckling_mode == 4:
+            pass
+
+
+
