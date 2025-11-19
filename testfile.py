@@ -106,23 +106,36 @@ for part_section in parts.items():
     FOS_CA_shear = shear_max*Q/(I*b)
     return_dict[f"FOS_CA_shear: "] = FOS_glue
 
-    for item in part_dict.items():
-        buckling_mode = item[0]
-        sub_piece_list = item[1]
+    for tuple in part_dict.items(): #iterate over all failure types for this section of interest defined from x_start, x_end
+        buckling_mode = tuple[0]
+        sub_piece_list = tuple[1]
 
-        if buckling_mode == 0:
-            #don't care about buckling
-            continue
+        for sub_piece in sub_piece_list: #iterate over all subparts for this section of interest defined from x_start, x_end
+            if buckling_mode == 0:
+                #don't care about buckling
+                continue
+            # else, check for thin-plate shear buckling
+            if buckling_mode == 4: # shear buckling
+                k=5
+                a = int(input("please enter a value for a (start x is {start_x}, end x is {end_x}): "))
+                yield_crit = k * 3.14159 ** 2 * E / (12 * (1 - mu ** 2)) * ((t / b) ** 2 + (t / a) ** 2)
+                FOS_thin_plate_shear = max_shear_stress_matboard/(yield_crit)
+                return_dict[f"FOS_thin_plate_shear (glue_tab is {glue_tab})"] = FOS_glue
 
-        #else, check for thin-plate buckling
-        elif buckling_mode == 1: # Restrained on all 4 sides
-            yield_crit = k*3.14159**2*E/(12*(1-mu**2))*(t/b)**2
-        elif buckling_mode == 2: #
-            pass
-        elif buckling_mode == 3:
-            pass
-        elif buckling_mode == 4:
-            pass
+            #else, check for thin-plate buckling (non-shear)
+            elif buckling_mode == 1: # Restrained on 2 sides, constant stress
+                k=4
+                yield_crit = k*3.14159**2*E/(12*(1-mu**2))*(t/b)**2
+            elif buckling_mode == 2: # Restrained on 1 side, constant stress
+                k=0.425
+                yield_crit = k*3.14159**2*E/(12*(1-mu**2))*(t/b)**2
+            elif buckling_mode == 3: # Restrained on 2 sides, linear varying stress
+                k=6
+                yield_crit = k * 3.14159 ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
+
+
+            FOS_thin_plate =
+
 
 
 
