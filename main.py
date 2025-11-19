@@ -112,31 +112,31 @@ for section_range, section_dict in parts.items():
     )
     y_tension_max = y_bar
     FOS_whole_flex_stress_compression = (max_yield_stress_compress) / (moment_max*y_compress_max/I)
-    return_dict[f"FOS_whole_flex_stress_compression (xstart is {x_start})"] = FOS_whole_flex_stress_compression
+    return_dict[f"section [{x_start} to {x_end}] FOS_whole_flex_stress_compression (xstart is {x_start})"] = FOS_whole_flex_stress_compression
 
     #check FOS for flexural stress (tension)
     FOS_whole_flex_stress_tension = (max_yield_stress_tension)/ (moment_max*y_tension_max/I)
-    return_dict[f"FOS_whole_flex_stress_tension (xstart is {x_start})"] = FOS_whole_flex_stress_tension
+    return_dict[f"section [{x_start} to {x_end}] FOS_whole_flex_stress_tension (xstart is {x_start})"] = FOS_whole_flex_stress_tension
 
     #check glue with shear
     for glue_tab in section_dict['glue_list']:
         b, Q = glue_tab
         print(b, Q)
         FOS_glue = max_shear_stress_glue/(shear_max*Q/(I*b))
-        return_dict[f"FOS_glue (glue_tab is {glue_tab}): "] = FOS_glue
+        return_dict[f"section [{x_start} to {x_end}] FOS_glue (glue_tab is {glue_tab}): "] = FOS_glue
 
     #check centroidal axis with shear
     Q = section_dict['centroidal_Q']
     b = section_dict['centroidal_b']
     FOS_CA_shear = shear_max*Q/(I*b)
-    return_dict[f"FOS_CA_shear: "] = FOS_CA_shear
+    return_dict[f"section [{x_start} to {x_end}] FOS_CA_shear: "] = FOS_CA_shear
 
     #iterate over all failure types for this section of interest defined from x_start, x_end
     for buckling_mode, sub_piece_list in plate_buckling_dict.items(): 
         #iterate over all subpieces for this section of interest defined from x_start, x_end
         for sub_piece in sub_piece_list: 
             t, b = sub_piece
-            return_dict_key = f"FOS_thin_plate (buckling mode {buckling_mode}, piece is {sub_piece}): "
+            return_dict_key = f"section [{x_start} to {x_end}] FOS_thin_plate (buckling mode {buckling_mode}, piece is {sub_piece}): "
 
             if buckling_mode == 4: # shear buckling
                 k=5
