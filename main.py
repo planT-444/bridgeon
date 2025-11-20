@@ -1,3 +1,4 @@
+import json
 import numpy as np
 import xsection_utils
 from envelope import generate_envelopes
@@ -204,10 +205,9 @@ parts = {
 }
 
 
-print(time())
-# xs, moment_env, shear_env = generate_envelopes(1, DELTA_X)
-xs, shear_env, moment_env, = generate_envelopes(N, DELTA_X)
-print(time())
+with open("envelope data.json", "r") as f:
+    xs, shear_env, moment_env, = [np.array(arr) for arr in json.load(f)]
+    
 for section_range, section_dict in parts.items():
     x_start, x_end = section_range
     plate_buckling_dict = section_dict['plate_buckling']
@@ -301,6 +301,12 @@ for section_range, section_dict in parts.items():
 
 for tup in return_dict.items():
     print(tup[0], tup[1])
-print(time())
-#print(parts[(0, 1201)]['glue_list'][0][1])
-#print(f"centroidal Q is {parts[(0, 1201)]['centroidal_Q']}")
+
+print()
+total_area = 0
+for section_range in section_ranges:
+    boards = xsection_utils.mat_used(*xsection_utils.get_dimensions(cross_sections, section_range), section_range)
+    print(f"Matboard boards for {section_range}: {boards}")
+    total_area += sum([width * length * thickness for width, length, thickness in boards])
+
+print(total_area)

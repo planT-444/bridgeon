@@ -1,4 +1,5 @@
 import numpy as np
+from constants import *
 
 def y_bar(widths, heights, bottom_ys):
     centroidal_axes = 0.5*heights + bottom_ys
@@ -13,6 +14,18 @@ def I(widths, heights, bottom_ys):
 
 def total_height(widths, heights, bottom_ys):
     return max(bottom_ys[i] + heights[i] for i in range(len(heights)))
+
+def mat_used(widths, heights, bottom_ys, section_range):
+    length = section_range[1] - section_range[0]
+    boards = []
+    for i in range(len(widths)):
+        if widths[i] % tmat == 0:
+            layers = widths[i] // tmat
+            boards.append((float(heights[i]), length, float(layers)))
+        if heights[i] % tmat == 0:
+            layers = heights[i] // tmat
+            boards.append((float(widths[i]), length, float(layers)))
+    return boards
 
 def Q(widths, heights, bottom_ys, y_interest):
     y_barr = y_bar(widths, heights, bottom_ys)

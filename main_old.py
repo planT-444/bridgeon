@@ -179,3 +179,12 @@ for section_range, section_dict in parts.items():
 
 for tup in return_dict.items():
     print(tup[0], tup[1])
+
+print()
+total_area = 0
+for section_range in section_ranges:
+    boards = xsection_utils.mat_used(*xsection_utils.get_dimensions(cross_sections, section_range), section_range)
+    print(f"Matboard boards for {section_range}: {boards}")
+    total_area += sum([width * length * thickness for width, length, thickness in boards])
+
+print(total_area)
