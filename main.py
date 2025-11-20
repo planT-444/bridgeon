@@ -2,6 +2,7 @@ import json
 import numpy as np
 import xsection_utils
 from constants import *
+import pprint
 
 def range_length(section_range):
     a, b = section_range
@@ -33,8 +34,8 @@ cross_sections = {
     section_ranges[0]: {
         'heights': np.array([
             tmat*top_flange_thickness_sides,
-            web_height + tmat * extra_web_height_sides,
-            web_height + tmat * extra_web_height_sides,
+            web_height + extra_web_height_sides,
+            web_height + extra_web_height_sides,
             tmat,
             tmat,
         ]),
@@ -299,10 +300,13 @@ print(f"Num diaphragms: {num_diaphragms}")
 print(f"Diaphragm area: {diaphragm_area}")
 total_area += diaphragm_area * num_diaphragms
 print(f"Total area of matboard: ", total_area)
-
+print('\n' * 8)
 for section_range in section_ranges:
     print("I: ", Is[section_range])
     print("y bar: ", y_bars[section_range])
     section_height = xsection_utils.total_height(*xsection_utils.get_dimensions(cross_sections, section_range))
     print("centroid to top: ", section_height - y_bars[section_range])
     print("y bar / c to top ", y_bars[section_range] / (section_height - y_bars[section_range]))
+
+pprint.pp(cross_sections)
+print(extra_web_height_sides)
