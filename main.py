@@ -5,6 +5,10 @@ from envelope import generate_envelopes
 from constants import *
 from time import time
 
+def range_length(section_range):
+    a, b = section_range
+    return b - a
+
 max_yield_stress_compress = 6 #MPa
 max_yield_stress_tension = 30 #MPa
 max_shear_stress_matboard = 4 #MPa
@@ -16,9 +20,15 @@ return_dict = {}
 
 #top, bottom, flange left, flange right, left side, right side, left glue tab, right glue tab
 # don't use negative areas
+top_flange_width = 100
 top_flange_thickness_sides = 2
-top_flange_thickness_middle = 3
-web_height = 95
+top_flange_thickness_middle = 4
+web_thickness_sides = 2
+web_height = 75
+web_gap = 80
+diaphragm_area = web_gap * web_height
+num_diaphragms_sides = 2
+num_diaphragms_middle = 5
 section_ranges = [(0, 250), (250, 950),(950, 1201)]
 cross_sections = {
     section_ranges[0]: {
@@ -30,11 +40,11 @@ cross_sections = {
             tmat,
         ]),
         'widths': np.array([
-            120,
-            tmat,
-            tmat,
-            5,
-            5
+            top_flange_width,
+            tmat*web_thickness_sides,
+            tmat*web_thickness_sides,
+            5*web_thickness_sides,
+            5*web_thickness_sides
         ]),
         'bottom_ys': np.array([
             web_height,
@@ -53,9 +63,9 @@ cross_sections = {
             tmat,
         ]),
         'widths': np.array([
-            120,
-            tmat*2,
-            tmat*2,
+            top_flange_width,
+            tmat,
+            tmat,
             5,
             5
         ]),
@@ -76,11 +86,11 @@ cross_sections = {
             tmat,
         ]),
         'widths': np.array([
-            120,
-            tmat,
-            tmat,
-            5,
-            5
+            top_flange_width,
+            tmat*web_thickness_sides,
+            tmat*web_thickness_sides,
+            5*web_thickness_sides,
+            5*web_thickness_sides
         ]),
         'bottom_ys': np.array([
             web_height,
@@ -104,7 +114,7 @@ for section_range, section_dict in cross_sections.items():
 parts = {
     #(x_start, x_end)
     section_ranges[0]: {
-        'centroidal_b': 2 * tmat,
+        'centroidal_b': 2 * tmat * web_thickness_sides,
         'centroidal_Q': xsection_utils.Q(
             *xsection_utils.get_dimensions(cross_sections, section_ranges[0]),
             y_bars[section_ranges[0]] # type: ignore
@@ -117,19 +127,19 @@ parts = {
             )
             ) #length of glue strip, Q for that glue
         ],
-        'diaphragm_dist': 250,
+        'diaphragm_dist': range_length(section_ranges[0])/num_diaphragms_sides,
         'plate_buckling': { 
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b, y_bottom_from_bottom, height))
-            1:[(tmat*top_flange_thickness_sides, 80-tmat, web_height, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*top_flange_thickness_sides, 20+tmat/2, web_height, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
-            3:[(tmat, web_height-y_bars[section_ranges[0]], tmat, web_height-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat, web_height, tmat, web_height-tmat)],
+            1:[(tmat*top_flange_thickness_sides, web_gap, web_height, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*top_flange_thickness_sides, (top_flange_width - web_gap)/2, web_height, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat*web_thickness_sides, web_height-y_bars[section_ranges[0]], tmat, web_height-tmat)], #two sides restrained, linear varying stress #sides
+            4:[(tmat*web_thickness_sides, web_height, tmat, web_height-tmat)],
         },
     },
     section_ranges[1]: {
-        'centroidal_b': 4 * tmat,
+        'centroidal_b': 2 * tmat,
         'centroidal_Q': xsection_utils.Q(
             *xsection_utils.get_dimensions(cross_sections, section_ranges[1]),
             y_bars[section_ranges[1]] # type: ignore
@@ -142,19 +152,19 @@ parts = {
             )
             ) #length of glue strip, Q for that glue
         ],
-        'diaphragm_dist': 600,
+        'diaphragm_dist': range_length(section_ranges[1])/num_diaphragms_middle,
         'plate_buckling': {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b, y_bottom_from_bottom, height)
-            1:[(tmat*top_flange_thickness_middle, 80-tmat, web_height, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*top_flange_thickness_middle, 20+tmat/2, web_height, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
-            3:[(tmat*2, web_height-y_bars[section_ranges[1]], tmat, web_height-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat*2, web_height, tmat, web_height-tmat)], #sides
+            1:[(tmat*top_flange_thickness_middle, web_gap, web_height, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*top_flange_thickness_middle, (top_flange_width - web_gap)/2, web_height, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat, web_height-y_bars[section_ranges[1]], tmat, web_height-tmat)], #two sides restrained, linear varying stress #sides
+            4:[(tmat, web_height, tmat, web_height-tmat)], #sides
         },
     },
     section_ranges[2]: {
-        'centroidal_b': 2 * tmat,
+        'centroidal_b': 2 * tmat * web_thickness_sides,
         'centroidal_Q': xsection_utils.Q(
             *xsection_utils.get_dimensions(cross_sections, section_ranges[2]),
             y_bars[section_ranges[2]] # type: ignore
@@ -167,15 +177,15 @@ parts = {
             )
             ) #length of glue strip, Q for that glue
         ],
-        'diaphragm_dist': 250,
+        'diaphragm_dist': range_length(section_ranges[2])/num_diaphragms_sides,
         'plate_buckling': {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b)
-            1:[(tmat*top_flange_thickness_sides, 80-tmat, web_height, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*top_flange_thickness_sides, 20+tmat/2, web_height, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
-            3:[(tmat, web_height-y_bars[section_ranges[2]], tmat, web_height-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat, web_height, tmat, web_height-tmat)],
+            1:[(tmat*top_flange_thickness_sides, web_gap, web_height, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*top_flange_thickness_sides, (top_flange_width - web_gap)/2, web_height, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat*web_thickness_sides, web_height-y_bars[section_ranges[2]], tmat, web_height-tmat)], #two sides restrained, linear varying stress #sides
+            4:[(tmat*web_thickness_sides, web_height, tmat, web_height-tmat)],
         },
     }
 }
@@ -284,7 +294,8 @@ for section_range in section_ranges:
     boards = xsection_utils.mat_used(*xsection_utils.get_dimensions(cross_sections, section_range), section_range)
     print(f"Matboard boards for {section_range}: {boards}")
     total_area += sum([width * length * thickness for width, length, thickness in boards])
-
+print(f"Num diaphragms: {num_diaphragms_middle + 2 * num_diaphragms_sides}")
+total_area += diaphragm_area * (num_diaphragms_middle + 2 * num_diaphragms_sides)
 print(total_area)
 
 for section_range in section_ranges:
