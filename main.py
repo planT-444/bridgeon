@@ -147,7 +147,7 @@ parts = {
             1:[(tmat, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
             2:[(tmat, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat, 75-y_bars[section_ranges[0]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat, 75)],
+            4:[(tmat, 75, tmat, 75-tmat)],
         },
     },
     section_ranges[1]: {
@@ -172,7 +172,7 @@ parts = {
             1:[(tmat, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
             2:[(tmat, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat*2, 75-y_bars[section_ranges[1]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat, 75)], #sides
+            4:[(tmat*2, 75, tmat, 75-tmat)], #sides
         },
     },
     section_ranges[2]: {
@@ -197,7 +197,7 @@ parts = {
             1:[(tmat, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
             2:[(tmat, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat, 75-y_bars[section_ranges[2]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat, 75)],
+            4:[(tmat, 75, tmat, 75-tmat)],
         },
     }
 }
@@ -247,7 +247,8 @@ for section_range, section_dict in parts.items():
     #check centroidal axis with shear
     Q = section_dict['centroidal_Q']
     b = section_dict['centroidal_b']
-    FOS_CA_shear = max_shear_stress_matboard/(shear_max*Q/(I*b))
+    CA_shear = shear_max*Q/(I*b)
+    FOS_CA_shear = max_shear_stress_matboard/(CA_shear)
     return_dict[f"section [{x_start} to {x_end}] FOS_CA_shear: "] = FOS_CA_shear
 
     #iterate over all failure types for this section of interest defined from x_start, x_end
@@ -255,13 +256,17 @@ for section_range, section_dict in parts.items():
         #iterate over all subpieces for this section of interest defined from x_start, x_end
         for sub_piece in sub_piece_list: 
             t, b = sub_piece[0], sub_piece[1]
+            y_bottom_from_bottom = sub_piece[2]
+            height = sub_piece[3]
+
             return_dict_key = f"section [{x_start} to {x_end}] FOS_thin_plate (buckling mode {buckling_mode}, piece is {sub_piece}): "
 
             if buckling_mode == 4: # shear buckling
+
                 k=5
                 a = section_dict['diaphragm_dist']
                 yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * ((t / b) ** 2 + (t / a) ** 2)
-                FOS_thin_plate_shear = max_shear_stress_matboard/(yield_crit)
+                FOS_thin_plate_shear = yield_crit/CA_shear
                 return_dict[return_dict_key] = FOS_thin_plate_shear
                 continue
 
