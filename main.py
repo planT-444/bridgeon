@@ -20,7 +20,7 @@ section_ranges = [(0, 501), (501, 701),(701, 1201)]
 cross_sections = {
     section_ranges[0]: {
         'heights': np.array([
-            tmat*3,
+            tmat*4,
             75,
             75,
             tmat,
@@ -43,7 +43,7 @@ cross_sections = {
     },
     section_ranges[1]: {
         'heights': np.array([
-            tmat*3,
+            tmat*4,
             75,
             75,
             tmat,
@@ -66,7 +66,7 @@ cross_sections = {
     },
     section_ranges[2]: {
         'heights': np.array([
-            tmat*3,
+            tmat*4,
             75,
             75,
             tmat,
@@ -119,8 +119,8 @@ parts = {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b, y_bottom_from_bottom, height))
-            1:[(tmat*3, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*3, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            1:[(tmat*4, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*4, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat, 75-y_bars[section_ranges[0]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
             4:[(tmat, 75, tmat, 75-tmat)],
         },
@@ -144,8 +144,8 @@ parts = {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b, y_bottom_from_bottom, height)
-            1:[(tmat*3, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*3, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            1:[(tmat*4, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*4, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat*2, 75-y_bars[section_ranges[1]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
             4:[(tmat*2, 75, tmat, 75-tmat)], #sides
         },
@@ -169,8 +169,8 @@ parts = {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b)
-            1:[(tmat*3, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*3, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            1:[(tmat*4, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*4, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat, 75-y_bars[section_ranges[2]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
             4:[(tmat, 75, tmat, 75-tmat)],
         },
