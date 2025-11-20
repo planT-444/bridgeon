@@ -21,15 +21,13 @@ cross_sections = {
     section_ranges[0]: {
         'heights': np.array([
             tmat*3,
-            tmat,
-            75-tmat,
-            75-tmat,
+            75,
+            75,
             tmat,
             tmat,
         ]),
         'widths': np.array([
             100,
-            80,
             tmat,
             tmat,
             5,
@@ -38,8 +36,7 @@ cross_sections = {
         'bottom_ys': np.array([
             75,
             0,
-            tmat,
-            tmat,
+            0,
             75-tmat,
             75-tmat
         ])
@@ -47,15 +44,13 @@ cross_sections = {
     section_ranges[1]: {
         'heights': np.array([
             tmat*3,
-            tmat,
-            75-tmat,
-            75-tmat,
+            75,
+            75,
             tmat,
             tmat,
         ]),
         'widths': np.array([
             100,
-            80,
             tmat*2,
             tmat*2,
             5,
@@ -64,8 +59,7 @@ cross_sections = {
         'bottom_ys': np.array([
             75,
             0,
-            tmat,
-            tmat,
+            0,
             75-tmat,
             75-tmat
         ])
@@ -73,15 +67,13 @@ cross_sections = {
     section_ranges[2]: {
         'heights': np.array([
             tmat*3,
-            tmat,
-            75-tmat,
-            75-tmat,
+            75,
+            75,
             tmat,
             tmat,
         ]),
         'widths': np.array([
             100,
-            80,
             tmat,
             tmat,
             5,
@@ -90,8 +82,7 @@ cross_sections = {
         'bottom_ys': np.array([
             75,
             0,
-            tmat,
-            tmat,
+            0,
             75-tmat,
             75-tmat
         ])
