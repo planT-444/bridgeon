@@ -18,84 +18,76 @@ return_dict = {}
 # don't use negative areas
 top_flange_thickness_sides = 2
 top_flange_thickness_middle = 3
+web_height = 95
 section_ranges = [(0, 250), (250, 950),(950, 1201)]
 cross_sections = {
     section_ranges[0]: {
         'heights': np.array([
             tmat*top_flange_thickness_sides,
-            tmat,
-            75-tmat,
-            75-tmat,
+            web_height,
+            web_height,
             tmat,
             tmat,
         ]),
         'widths': np.array([
             120,
-            80,
             tmat,
             tmat,
             5,
             5
         ]),
         'bottom_ys': np.array([
-            75,
+            web_height,
             0,
-            tmat,
-            tmat,
-            75-tmat,
-            75-tmat
+            0,
+            web_height-tmat,
+            web_height-tmat
         ])
     },
     section_ranges[1]: {
         'heights': np.array([
             tmat*top_flange_thickness_middle,
-            tmat,
-            75-tmat,
-            75-tmat,
+            web_height,
+            web_height,
             tmat,
             tmat,
         ]),
         'widths': np.array([
             120,
-            80,
             tmat*2,
             tmat*2,
             5,
             5
         ]),
         'bottom_ys': np.array([
-            75,
+            web_height,
             0,
-            tmat,
-            tmat,
-            75-tmat,
-            75-tmat
+            0,
+            web_height-tmat,
+            web_height-tmat
         ])
     },
     section_ranges[2]: {
         'heights': np.array([
             tmat*top_flange_thickness_sides,
-            tmat,
-            75-tmat,
-            75-tmat,
+            web_height,
+            web_height,
             tmat,
             tmat,
         ]),
         'widths': np.array([
             120,
-            80,
             tmat,
             tmat,
             5,
             5
         ]),
         'bottom_ys': np.array([
-            75,
+            web_height,
             0,
-            tmat,
-            tmat,
-            75-tmat,
-            75-tmat
+            0,
+            web_height-tmat,
+            web_height-tmat
         ])
     }
 
@@ -121,7 +113,7 @@ parts = {
             (10, 
             xsection_utils.Q(
                 *xsection_utils.get_dimensions(cross_sections, section_ranges[0]),
-                75 # type: ignore
+                web_height # type: ignore
             )
             ) #length of glue strip, Q for that glue
         ],
@@ -130,10 +122,10 @@ parts = {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b, y_bottom_from_bottom, height))
-            1:[(tmat*top_flange_thickness_sides, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*top_flange_thickness_sides, 20+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
-            3:[(tmat, 75-y_bars[section_ranges[0]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat, 75, tmat, 75-tmat)],
+            1:[(tmat*top_flange_thickness_sides, 80-tmat, web_height, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*top_flange_thickness_sides, 20+tmat/2, web_height, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat, web_height-y_bars[section_ranges[0]], tmat, web_height-tmat)], #two sides restrained, linear varying stress #sides
+            4:[(tmat, web_height, tmat, web_height-tmat)],
         },
     },
     section_ranges[1]: {
@@ -146,7 +138,7 @@ parts = {
             (10,
             xsection_utils.Q(
                 *xsection_utils.get_dimensions(cross_sections, section_ranges[1]),
-                75 # type: ignore
+                web_height # type: ignore
             )
             ) #length of glue strip, Q for that glue
         ],
@@ -155,10 +147,10 @@ parts = {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b, y_bottom_from_bottom, height)
-            1:[(tmat*top_flange_thickness_middle, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*top_flange_thickness_middle, 20+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
-            3:[(tmat*2, 75-y_bars[section_ranges[1]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat*2, 75, tmat, 75-tmat)], #sides
+            1:[(tmat*top_flange_thickness_middle, 80-tmat, web_height, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*top_flange_thickness_middle, 20+tmat/2, web_height, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat*2, web_height-y_bars[section_ranges[1]], tmat, web_height-tmat)], #two sides restrained, linear varying stress #sides
+            4:[(tmat*2, web_height, tmat, web_height-tmat)], #sides
         },
     },
     section_ranges[2]: {
@@ -171,7 +163,7 @@ parts = {
             (10,
             xsection_utils.Q(
                 *xsection_utils.get_dimensions(cross_sections, section_ranges[2]),
-                75 # type: ignore
+                web_height # type: ignore
             )
             ) #length of glue strip, Q for that glue
         ],
@@ -180,10 +172,10 @@ parts = {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b)
-            1:[(tmat*top_flange_thickness_sides, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*top_flange_thickness_sides, 20+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
-            3:[(tmat, 75-y_bars[section_ranges[2]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat, 75, tmat, 75-tmat)],
+            1:[(tmat*top_flange_thickness_sides, 80-tmat, web_height, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*top_flange_thickness_sides, 20+tmat/2, web_height, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat, web_height-y_bars[section_ranges[2]], tmat, web_height-tmat)], #two sides restrained, linear varying stress #sides
+            4:[(tmat, web_height, tmat, web_height-tmat)],
         },
     }
 }
