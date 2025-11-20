@@ -2,6 +2,7 @@ import numpy as np
 import xsection_utils
 from envelope import generate_envelopes
 from constants import *
+from time import time
 
 max_yield_stress_compress = 6 #MPa
 max_yield_stress_tension = 30 #MPa
@@ -203,9 +204,10 @@ parts = {
 }
 
 
+print(time())
 # xs, moment_env, shear_env = generate_envelopes(1, DELTA_X)
 xs, shear_env, moment_env, = generate_envelopes(N, DELTA_X)
-
+print(time())
 for section_range, section_dict in parts.items():
     x_start, x_end = section_range
     plate_buckling_dict = section_dict['plate_buckling']
@@ -299,6 +301,6 @@ for section_range, section_dict in parts.items():
 
 for tup in return_dict.items():
     print(tup[0], tup[1])
-
+print(time())
 #print(parts[(0, 1201)]['glue_list'][0][1])
 #print(f"centroidal Q is {parts[(0, 1201)]['centroidal_Q']}")
