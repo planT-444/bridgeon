@@ -16,18 +16,22 @@ return_dict = {}
 
 #top, bottom, flange left, flange right, left side, right side, left glue tab, right glue tab
 # don't use negative areas
-section_ranges = [(0, 501), (501, 701),(701, 1201)]
+top_flange_thickness_sides = 2
+top_flange_thickness_middle = 3
+section_ranges = [(0, 250), (250, 950),(950, 1201)]
 cross_sections = {
     section_ranges[0]: {
         'heights': np.array([
-            tmat*4,
-            75,
-            75,
+            tmat*top_flange_thickness_sides,
+            tmat,
+            75-tmat,
+            75-tmat,
             tmat,
             tmat,
         ]),
         'widths': np.array([
-            100,
+            120,
+            80,
             tmat,
             tmat,
             5,
@@ -36,21 +40,24 @@ cross_sections = {
         'bottom_ys': np.array([
             75,
             0,
-            0,
+            tmat,
+            tmat,
             75-tmat,
             75-tmat
         ])
     },
     section_ranges[1]: {
         'heights': np.array([
-            tmat*4,
-            75,
-            75,
+            tmat*top_flange_thickness_middle,
+            tmat,
+            75-tmat,
+            75-tmat,
             tmat,
             tmat,
         ]),
         'widths': np.array([
-            100,
+            120,
+            80,
             tmat*2,
             tmat*2,
             5,
@@ -59,21 +66,24 @@ cross_sections = {
         'bottom_ys': np.array([
             75,
             0,
-            0,
+            tmat,
+            tmat,
             75-tmat,
             75-tmat
         ])
     },
     section_ranges[2]: {
         'heights': np.array([
-            tmat*4,
-            75,
-            75,
+            tmat*top_flange_thickness_sides,
+            tmat,
+            75-tmat,
+            75-tmat,
             tmat,
             tmat,
         ]),
         'widths': np.array([
-            100,
+            120,
+            80,
             tmat,
             tmat,
             5,
@@ -82,7 +92,8 @@ cross_sections = {
         'bottom_ys': np.array([
             75,
             0,
-            0,
+            tmat,
+            tmat,
             75-tmat,
             75-tmat
         ])
@@ -114,13 +125,13 @@ parts = {
             )
             ) #length of glue strip, Q for that glue
         ],
-        'diaphragm_dist': 500,
+        'diaphragm_dist': 250,
         'plate_buckling': { 
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b, y_bottom_from_bottom, height))
-            1:[(tmat*4, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*4, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            1:[(tmat*top_flange_thickness_sides, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*top_flange_thickness_sides, 20+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat, 75-y_bars[section_ranges[0]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
             4:[(tmat, 75, tmat, 75-tmat)],
         },
@@ -139,13 +150,13 @@ parts = {
             )
             ) #length of glue strip, Q for that glue
         ],
-        'diaphragm_dist': 200,
+        'diaphragm_dist': 600,
         'plate_buckling': {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b, y_bottom_from_bottom, height)
-            1:[(tmat*4, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*4, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            1:[(tmat*top_flange_thickness_middle, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*top_flange_thickness_middle, 20+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat*2, 75-y_bars[section_ranges[1]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
             4:[(tmat*2, 75, tmat, 75-tmat)], #sides
         },
@@ -164,13 +175,13 @@ parts = {
             )
             ) #length of glue strip, Q for that glue
         ],
-        'diaphragm_dist': 500,
+        'diaphragm_dist': 250,
         'plate_buckling': {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b)
-            1:[(tmat*4, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat*4, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            1:[(tmat*top_flange_thickness_sides, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat*top_flange_thickness_sides, 20+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat, 75-y_bars[section_ranges[2]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
             4:[(tmat, 75, tmat, 75-tmat)],
         },
@@ -283,3 +294,10 @@ for section_range in section_ranges:
     total_area += sum([width * length * thickness for width, length, thickness in boards])
 
 print(total_area)
+
+for section_range in section_ranges:
+    print("I: ", Is[section_range])
+    print("y bar: ", y_bars[section_range])
+    section_height = xsection_utils.total_height(*xsection_utils.get_dimensions(cross_sections, section_range))
+    print("centroid to top: ", section_height - y_bars[section_range])
+    print("y bar / c to top ", y_bars[section_range] / (section_height - y_bars[section_range]))

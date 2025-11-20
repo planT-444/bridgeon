@@ -106,8 +106,8 @@ def generate_envelopes(n, delta_x, plot=False):
     return xs, shear_envelope, moment_envelope
 
 if __name__ == '__main__':
-    # xs, shear_env, moment_env = generate_envelopes(100, 1, plot=True)
-    generate_envelopes(N, DELTA_X)
+    xs, shear_env, moment_env = generate_envelopes(100, 1, plot=True)
+    # generate_envelopes(N, DELTA_X)
     
     # print(np.max(shear_env), np.max(moment_env))
     
