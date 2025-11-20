@@ -285,6 +285,13 @@ for section_range, section_dict in parts.items():
             print(sub_piece)
             y_bottom_from_bottom = sub_piece[2]
             height = sub_piece[3]
+
+            if buckling_mode == 3 and t == 2.54:
+                print(f"flexural case 3 stress: ", abs(moment_max*(y_bottom_from_bottom+height-y_bar)/I))
+                print(f"yield crit: ", yield_crit)
+                print(E, mu, t, b, y_bar, I)
+
+
             FOS_thin_plate = (yield_crit)/abs(moment_max*(y_bottom_from_bottom+height-y_bar)/I)
             
             return_dict[return_dict_key] = FOS_thin_plate
