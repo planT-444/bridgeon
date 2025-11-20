@@ -15,7 +15,7 @@ return_dict = {}
 #top, bottom, flange left, flange right, left side, right side, left glue tab, right glue tab
 # don't use negative areas
 cross_sections = {
-    (0,1201): {
+    (0,501): {
         'heights': np.array([
             tmat,
             tmat,
@@ -47,7 +47,7 @@ cross_sections = {
             75-tmat
         ])
     },
-    (501, 700): {
+    (501, 701): {
         'heights': np.array([
             tmat,
             tmat,
@@ -124,32 +124,81 @@ for section_range, section_dict in cross_sections.items():
 
 parts = {
     #(x_start, x_end)
-    (0, 1201): {
+    (0, 501): {
         'centroidal_b': 2 * tmat,
         'centroidal_Q': xsection_utils.Q(
-            *xsection_utils.get_dimensions(cross_sections, (0, 1201)),
-            y_bars[(0,1201)] # type: ignore
+            *xsection_utils.get_dimensions(cross_sections, (0, 501)),
+            y_bars[(0,501)] # type: ignore
         ),
         'glue_list': [
             (10, 
             xsection_utils.Q(
-                *xsection_utils.get_dimensions(cross_sections, (0, 1201)),
+                *xsection_utils.get_dimensions(cross_sections, (0, 501)),
+                75 # type: ignore
+            )
+            ) #length of glue strip, Q for that glue
+        ],
+        'diaphragm_dist': 500,
+        'plate_buckling': { 
+            #Key: Failure type
+            #Value: #list of sub-pieces of tuple form
+            # (thickness, b, y_bottom_from_bottom, height))
+            1:[(tmat, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat, 75-y_bars[(0,501)], y_bars[(501,701)], 75-y_bars[(501,701)])], #two sides restrained, linear varying stress #sides
+            4:[(tmat, 75)],
+        },
+    },
+    (501, 701): {
+        'centroidal_b': 2 * tmat,
+        'centroidal_Q': xsection_utils.Q(
+            *xsection_utils.get_dimensions(cross_sections, (501, 701)),
+            y_bars[(501,701)] # type: ignore
+        ),
+        'glue_list': [
+            (10,
+            xsection_utils.Q(
+                *xsection_utils.get_dimensions(cross_sections, (501, 701)),
                 75 # type: ignore
             )
             ) #length of glue strip, Q for that glue
         ],
         'diaphragm_dist': 1200,
-        'plate_buckling': { 
+        'plate_buckling': {
+            #Key: Failure type
+            #Value: #list of sub-pieces of tuple form
+            # (thickness, b, y_bottom_from_bottom, height)
+            1:[(tmat, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat*2, 75-y_bars[(501,701)], y_bars[(501,701)], 75-y_bars[(501,701)])], #two sides restrained, linear varying stress #sides
+            4:[(tmat, 75)], #sides
+        },
+    },
+    (701, 1201): {
+        'centroidal_b': 2 * tmat,
+        'centroidal_Q': xsection_utils.Q(
+            *xsection_utils.get_dimensions(cross_sections, (701, 1201)),
+            y_bars[(701,1201)] # type: ignore
+        ),
+        'glue_list': [
+            (10,
+            xsection_utils.Q(
+                *xsection_utils.get_dimensions(cross_sections, (701, 1201)),
+                75 # type: ignore
+            )
+            ) #length of glue strip, Q for that glue
+        ],
+        'diaphragm_dist': 1200,
+        'plate_buckling': {
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
             # (thickness, b)
-            1:[(tmat, 80-tmat)], #two sides restrained, constant #Flanges (between webs)
-            2:[(tmat, 10+tmat/2)], #one side restrained, constant stress #Flanges (outside webs)
-            3:[(tmat, 75-y_bars[(0,1201)])], #two sides restrained, linear varying stress #sides
+            1:[(tmat, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
+            2:[(tmat, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
+            3:[(tmat, 75-y_bars[(701,1201)], y_bars[(501,701)], 75-y_bars[(501,701)])], #two sides restrained, linear varying stress #sides
             4:[(tmat, 75)],
         },
-    },
-    (501, 700)
+    }
 }
 
 
@@ -205,7 +254,7 @@ for section_range, section_dict in parts.items():
     for buckling_mode, sub_piece_list in plate_buckling_dict.items(): 
         #iterate over all subpieces for this section of interest defined from x_start, x_end
         for sub_piece in sub_piece_list: 
-            t, b = sub_piece
+            t, b = sub_piece[0], sub_piece[1]
             return_dict_key = f"section [{x_start} to {x_end}] FOS_thin_plate (buckling mode {buckling_mode}, piece is {sub_piece}): "
 
             if buckling_mode == 4: # shear buckling
@@ -214,6 +263,7 @@ for section_range, section_dict in parts.items():
                 yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * ((t / b) ** 2 + (t / a) ** 2)
                 FOS_thin_plate_shear = max_shear_stress_matboard/(yield_crit)
                 return_dict[return_dict_key] = FOS_thin_plate_shear
+                continue
 
             #else, check for thin-plate buckling (non-shear)
             elif buckling_mode == 1: # Restrained on 2 sides, constant stress
@@ -226,13 +276,16 @@ for section_range, section_dict in parts.items():
                 k=6
                 yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
 
-            
-            FOS_thin_plate = max_yield_stress_compress/(yield_crit)
+            print("BUCKLING MODE", buckling_mode)
+            print(sub_piece)
+            y_bottom_from_bottom = sub_piece[2]
+            height = sub_piece[3]
+            FOS_thin_plate = (yield_crit)/abs(moment_max*(y_bottom_from_bottom+height-y_bar)/I)
             
             return_dict[return_dict_key] = FOS_thin_plate
 
 for tup in return_dict.items():
     print(tup[0], tup[1])
 
-print(parts[(0, 1201)]['glue_list'][0][1])
-print(f"centroidal Q is {parts[(0, 1201)]['centroidal_Q']}")
+#print(parts[(0, 1201)]['glue_list'][0][1])
+#print(f"centroidal Q is {parts[(0, 1201)]['centroidal_Q']}")
