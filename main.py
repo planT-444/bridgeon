@@ -213,11 +213,10 @@ for section_range, section_dict in parts.items():
     # partition bounds
     x_start_i = x_start // DELTA_X
     x_end_i = x_end // DELTA_X
-
     moment_max = np.max(moment_env[x_start_i: x_end_i])
     shear_max = np.max(shear_env[x_start_i: x_end_i])
-    loc_moment_max = np.argmax(moment_env[x_start_i: x_end_i])
-    loc_shear_max = np.argmax(shear_env[x_start_i: x_end_i])
+    loc_moment_max = xs[x_start_i + np.argmax(moment_env[x_start_i: x_end_i])]
+    loc_shear_max = xs[x_start_i + np.argmax(shear_env[x_start_i: x_end_i])]
     print(f"location of max moment is {loc_moment_max}, location of max shear is {loc_shear_max}")
 
     print(f"max moment is {moment_max}, max shear is {shear_max}")
@@ -284,7 +283,7 @@ for section_range, section_dict in parts.items():
             FOS_thin_plate = (yield_crit)/abs(moment_max*(y_bottom_from_bottom+height-y_bar)/I)
             
             return_dict[return_dict_key] = FOS_thin_plate
-            
+
 
 for tup in return_dict.items():
     print(tup[0], tup[1])
