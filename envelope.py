@@ -1,6 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from constants import *
+import json
 
 def solve_reactions(load_xs, loads):
     # [1 1; left_reaction_x right_reaction_x]
@@ -98,10 +99,16 @@ def generate_envelopes(n, delta_x, plot=False):
 
         plt.show()
 
+    print([list([float(e) for e in arr]) for arr in (xs, shear_envelope, moment_envelope)])
+    with open("envelope data.json", "w") as f:
+        json.dump([list([float(e) for e in arr]) for arr in (xs, shear_envelope, moment_envelope)], f)
+
     return xs, shear_envelope, moment_envelope
 
 if __name__ == '__main__':
-    xs, shear_env, moment_env = generate_envelopes(100, 1, plot=True)
-    print(np.max(shear_env), np.max(moment_env))
+    # xs, shear_env, moment_env = generate_envelopes(100, 1, plot=True)
+    generate_envelopes(N, DELTA_X)
+    
+    # print(np.max(shear_env), np.max(moment_env))
     
 

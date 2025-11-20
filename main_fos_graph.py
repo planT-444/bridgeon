@@ -209,6 +209,15 @@ xs, shear_env, moment_env, = generate_envelopes(N, DELTA_X)
 print(time())
 
 fig, fos = plt.subplots()
+fos_comprs = np.zeros(len(xs))
+fos_tenss = np.zeros(len(xs))
+fos_shear_glues = np.zeros(len(xs))
+fos_shear_mats = np.zeros(len(xs))
+fos_case1 = np.zeros(len(xs))
+fos_case2 = np.zeros(len(xs))
+fos_case3 = np.zeros(len(xs))
+fos_case4 = np.zeros(len(xs))
+
 for section_range, section_dict in parts.items():
     y_bar = y_bars[section_range]
     I = Is[section_range]
@@ -223,31 +232,29 @@ for section_range, section_dict in parts.items():
         plate_buckling_dict = section_dict['plate_buckling']
         
         # partition bounds
-        
-        moment = moment_env[x // DELTA_X]
-        shear = shear_env[x // DELTA_X]
-        loc_moment_max = x
-        loc_shear_max = x
+        x_i = x // DELTA_X
+        moment = moment_env[x_i]
+        shear = shear_env[x_i]
 
-    
-        #check FOS for flexural stress (compression)
+        if (moment*y_compress_max/I) != 0:
+            #check FOS for flexural stress (compression)
+            fos_comprs[x_i] = (max_yield_stress_compress) / (moment*y_compress_max/I)
+            
 
-        FOS_whole_flex_stress_compression = (max_yield_stress_compress) / (moment*y_compress_max/I)
+            #check FOS for flexural stress (tension)
+            fos_tenss[x_i] = (max_yield_stress_tension)/ (moment*y_tension_max/I)
 
-        #check FOS for flexural stress (tension)
-        FOS_whole_flex_stress_tension = (max_yield_stress_tension)/ (moment*y_tension_max/I)
+        if shear != 0:
+            #check glue with shear
+            for glue_tab in section_dict['glue_list']:
+                b, Q = glue_tab
+                fos_shear_glues[x_i] = max_shear_stress_glue/(shear*Q/(I*b))
 
-        #check glue with shear
-        for glue_tab in section_dict['glue_list']:
-            b, Q = glue_tab
-            print(f"b is {b}, Q is {Q}")
-            FOS_glue = max_shear_stress_glue/(shear*Q/(I*b))
-
-        #check centroidal axis with shear
-        Q = section_dict['centroidal_Q']
-        b = section_dict['centroidal_b']
-        CA_shear = shear*Q/(I*b)
-        FOS_CA_shear = max_shear_stress_matboard/(CA_shear)
+            #check centroidal axis with shear
+            Q = section_dict['centroidal_Q']
+            b = section_dict['centroidal_b']
+            CA_shear = shear*Q/(I*b)
+            fos_shear_mats[x_i] = max_shear_stress_matboard/(CA_shear)
 
         #iterate over all failure types for this section of interest defined from x_start, x_end
         for buckling_mode, sub_piece_list in plate_buckling_dict.items(): 
@@ -257,14 +264,16 @@ for section_range, section_dict in parts.items():
                 y_bottom_from_bottom = sub_piece[2]
                 height = sub_piece[3]
 
-                if buckling_mode == 4: # shear buckling
+                if buckling_mode == 4 and shear != 0: # shear buckling
 
                     k=5
                     a = section_dict['diaphragm_dist']
                     yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * ((t / b) ** 2 + (t / a) ** 2)
-                    FOS_thin_plate_shear = yield_crit/CA_shear
+                    fos_case4[x_i] = yield_crit/CA_shear
                     continue
 
+                if moment == 0:
+                    continue
                 #else, check for thin-plate buckling (non-shear)
                 elif buckling_mode == 1: # Restrained on 2 sides, constant stress
                     k=4
@@ -276,23 +285,34 @@ for section_range, section_dict in parts.items():
                     k=6
                     yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
 
-                print("BUCKLING MODE", buckling_mode) #hello world
-                print(sub_piece)
                 y_bottom_from_bottom = sub_piece[2]
                 height = sub_piece[3]
 
-                if buckling_mode == 3 and t == 2.54:
-                    print(f"flexural case 3 stress: ", abs(moment*(y_bottom_from_bottom+height-y_bar)/I))
-                    print(f"yield crit: ", yield_crit)
-                    print(E, mu, t, b, y_bar, I)
-
-
-                FOS_thin_plate = (yield_crit)/abs(moment*(y_bottom_from_bottom+height-y_bar)/I)
                 
-
-
-for tup in return_dict.items():
-    print(tup[0], tup[1])
+                FOS_thin_plate = (yield_crit)/abs(moment*(y_bottom_from_bottom+height-y_bar)/I)
+                if buckling_mode == 1:
+                    fos_case1[x_i] = FOS_thin_plate
+                elif buckling_mode == 2:
+                    fos_case2[x_i] = FOS_thin_plate
+                elif buckling_mode == 3:
+                    fos_case3[x_i] = FOS_thin_plate
+print(fos_comprs)
+print(fos_tenss)
+print(fos_shear_glues)
+print(fos_shear_mats)
+print(fos_case1)
+print(fos_case2)
+print(fos_case3)
+print(fos_case4)
+fos.plot(xs, fos_comprs)
+# fos.plot(xs, fos_tenss)
+# fos.plot(xs, fos_shear_glues)
+# fos.plot(xs, fos_shear_mats)
+# fos.plot(xs, fos_case1)
+# fos.plot(xs, fos_case2)
+# fos.plot(xs, fos_case3)
+# fos.plot(xs, fos_case4)
+plt.show()
 print(time())
 #print(parts[(0, 1201)]['glue_list'][0][1])
 #print(f"centroidal Q is {parts[(0, 1201)]['centroidal_Q']}")
