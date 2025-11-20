@@ -276,7 +276,7 @@ for section_range, section_dict in parts.items():
                 k=6
                 yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
 
-            print("BUCKLING MODE", buckling_mode)
+            print("BUCKLING MODE", buckling_mode) #foo
             print(sub_piece)
             y_bottom_from_bottom = sub_piece[2]
             height = sub_piece[3]
