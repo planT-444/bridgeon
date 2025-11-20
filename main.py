@@ -1,9 +1,7 @@
 import json
 import numpy as np
 import xsection_utils
-from envelope import generate_envelopes
 from constants import *
-from time import time
 
 def range_length(section_range):
     a, b = section_range
@@ -21,21 +19,22 @@ return_dict = {}
 #top, bottom, flange left, flange right, left side, right side, left glue tab, right glue tab
 # don't use negative areas
 top_flange_width = 100
-top_flange_thickness_sides = 2
-top_flange_thickness_middle = 4
-web_thickness_sides = 2
-web_height = 75
+top_flange_thickness_sides = 1
+top_flange_thickness_middle = 2
+extra_web_height_sides = tmat * (top_flange_thickness_middle - top_flange_thickness_sides)
+web_thickness_sides = 1
+web_height = 135
 web_gap = 80
-diaphragm_area = web_gap * web_height
-num_diaphragms_sides = 2
-num_diaphragms_middle = 5
+diaphragm_area = web_gap * web_height * 2
+num_diaphragms_sides = 3
+num_diaphragms_middle = 4
 section_ranges = [(0, 250), (250, 950),(950, 1201)]
 cross_sections = {
     section_ranges[0]: {
         'heights': np.array([
             tmat*top_flange_thickness_sides,
-            web_height,
-            web_height,
+            web_height + tmat * extra_web_height_sides,
+            web_height + tmat * extra_web_height_sides,
             tmat,
             tmat,
         ]),
@@ -47,7 +46,7 @@ cross_sections = {
             5*web_thickness_sides
         ]),
         'bottom_ys': np.array([
-            web_height,
+            web_height + extra_web_height_sides,
             0,
             0,
             web_height-tmat,
@@ -80,8 +79,8 @@ cross_sections = {
     section_ranges[2]: {
         'heights': np.array([
             tmat*top_flange_thickness_sides,
-            web_height,
-            web_height,
+            web_height + extra_web_height_sides,
+            web_height + extra_web_height_sides,
             tmat,
             tmat,
         ]),
@@ -93,7 +92,7 @@ cross_sections = {
             5*web_thickness_sides
         ]),
         'bottom_ys': np.array([
-            web_height,
+            web_height + extra_web_height_sides,
             0,
             0,
             web_height-tmat,
@@ -294,9 +293,12 @@ for section_range in section_ranges:
     boards = xsection_utils.mat_used(*xsection_utils.get_dimensions(cross_sections, section_range), section_range)
     print(f"Matboard boards for {section_range}: {boards}")
     total_area += sum([width * length * thickness for width, length, thickness in boards])
-print(f"Num diaphragms: {num_diaphragms_middle + 2 * num_diaphragms_sides}")
-total_area += diaphragm_area * (num_diaphragms_middle + 2 * num_diaphragms_sides)
-print(total_area)
+
+num_diaphragms = num_diaphragms_middle + 2 * num_diaphragms_sides + 1
+print(f"Num diaphragms: {num_diaphragms}")
+print(f"Diaphragm area: {diaphragm_area}")
+total_area += diaphragm_area * num_diaphragms
+print(f"Total area of matboard: ", total_area)
 
 for section_range in section_ranges:
     print("I: ", Is[section_range])
