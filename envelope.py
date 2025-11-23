@@ -17,7 +17,12 @@ def generate_envelopes(n, delta_x, plot=False):
 
     wheel_xs = np.cumsum([52, 176, 164, 176, 164, 176]) - 52
     TRAIN_LENGTH = wheel_xs[-1]
-    wheel_loads = np.array([135/2, 135/2, 135/2, 135/2, 182/2, 182/2])
+
+    # load case 1
+    wheel_loads = np.array([400/6] * 6)
+
+    # load case 2
+    # wheel_loads = np.array([135/2, 135/2, 135/2, 135/2, 182/2, 182/2])
 
     xs = np.arange(0, BRIDGE_LENGTH + 1, delta_x)
     all_shears_forces = np.empty(n, dtype=object)
@@ -86,7 +91,7 @@ def generate_envelopes(n, delta_x, plot=False):
 
     if plot:
         sfd.plot(xs, shear_envelope, label = "Shear force envelope", color="black")
-        bmd.plot(xs, moment_envelope, label = "Bending moment envelope")
+        bmd.plot(xs, moment_envelope, label = "Bending moment envelope", color="black")
 
         fig.suptitle(f"SFD and BMD for {n} loading cases across the bridge")
         sfd.set_title("Shear Force Diagram")
@@ -96,19 +101,18 @@ def generate_envelopes(n, delta_x, plot=False):
         bmd.legend()
         bmd.set_xlabel("x (mm)")
         bmd.set_ylabel("M (Nmm)")
-
+        plt.savefig("envelopes")
         plt.show()
-
-    print([list([float(e) for e in arr]) for arr in (xs, shear_envelope, moment_envelope)])
-    with open("envelope data.json", "w") as f:
-        json.dump([list([float(e) for e in arr]) for arr in (xs, shear_envelope, moment_envelope)], f)
+    else:
+        print([list([float(e) for e in arr]) for arr in (xs, shear_envelope, moment_envelope)])
+        with open("envelope data.json", "w") as f:
+            json.dump([list([float(e) for e in arr]) for arr in (xs, shear_envelope, moment_envelope)], f)
 
     return xs, shear_envelope, moment_envelope
 
 if __name__ == '__main__':
-    xs, shear_env, moment_env = generate_envelopes(100, 1, plot=True)
-    # generate_envelopes(N, DELTA_X)
-    
+    # xs, shear_env, moment_env = generate_envelopes(N, DELTA_X, plot=True)
+    xs, shear_env, moment_env = generate_envelopes(N, DELTA_X)
     # print(np.max(shear_env), np.max(moment_env))
     
 

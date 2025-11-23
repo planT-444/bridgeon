@@ -26,6 +26,7 @@ extra_web_height_sides = tmat * (top_flange_thickness_middle - top_flange_thickn
 web_thickness_sides = 1
 web_height = 95
 web_gap = 80
+glue_tab_size = 5
 diaphragm_area = web_gap * web_height * 2
 num_diaphragms_sides = 3
 num_diaphragms_middle = 4
@@ -43,8 +44,8 @@ cross_sections = {
             top_flange_width,
             tmat*web_thickness_sides,
             tmat*web_thickness_sides,
-            5*web_thickness_sides,
-            5*web_thickness_sides
+            glue_tab_size*web_thickness_sides,
+            glue_tab_size*web_thickness_sides
         ]),
         'bottom_ys': np.array([
             web_height + extra_web_height_sides,
@@ -66,8 +67,8 @@ cross_sections = {
             top_flange_width,
             tmat,
             tmat,
-            5,
-            5
+            glue_tab_size,
+            glue_tab_size
         ]),
         'bottom_ys': np.array([
             web_height,
@@ -89,8 +90,8 @@ cross_sections = {
             top_flange_width,
             tmat*web_thickness_sides,
             tmat*web_thickness_sides,
-            5*web_thickness_sides,
-            5*web_thickness_sides
+            glue_tab_size*web_thickness_sides,
+            glue_tab_size*web_thickness_sides
         ]),
         'bottom_ys': np.array([
             web_height + extra_web_height_sides,

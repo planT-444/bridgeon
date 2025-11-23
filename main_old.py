@@ -1,7 +1,6 @@
 import json
 import numpy as np
 import xsection_utils
-from envelope import generate_envelopes
 from constants import *
 
 max_yield_stress_compress = 6 #MPa
@@ -81,8 +80,6 @@ parts = {
     },
 }
 
-
-# xs, moment_env, shear_env = generate_envelopes(1, DELTA_X)
 with open("envelope data.json", "r") as f:
     xs, shear_env, moment_env, = [np.array(arr) for arr in json.load(f)]
 
@@ -98,38 +95,55 @@ for section_range, section_dict in parts.items():
     loc_moment_max = xs[x_start_i + np.argmax(moment_env[x_start_i: x_end_i])]
     loc_shear_max = xs[x_start_i + np.argmax(shear_env[x_start_i: x_end_i])]
     print(f"location of max moment is {loc_moment_max}, location of max shear is {loc_shear_max}")
-
     print(f"max moment is {moment_max}, max shear is {shear_max}")
 
     #check FOS for flexural stress (compression)
+    total_height = xsection_utils.total_height(
+            *xsection_utils.get_dimensions(cross_sections, section_range)
+    )
     y_bar = y_bars[section_range]
     I = Is[section_range]
-    y_compress_max = (
-        xsection_utils.total_height(
-            *xsection_utils.get_dimensions(cross_sections, section_range)
-        ) - y_bar
-    )
+    y_compress_max = total_height - y_bar
     y_tension_max = y_bar
-    FOS_whole_flex_stress_compression = (max_yield_stress_compress) / (moment_max*y_compress_max/I)
-    return_dict[f"section [{x_start} to {x_end}] FOS_whole_flex_stress_compression (xstart is {x_start})"] = FOS_whole_flex_stress_compression
 
-    #check FOS for flexural stress (tension)
-    FOS_whole_flex_stress_tension = (max_yield_stress_tension)/ (moment_max*y_tension_max/I)
-    return_dict[f"section [{x_start} to {x_end}] FOS_whole_flex_stress_tension (xstart is {x_start})"] = FOS_whole_flex_stress_tension
+    # cross-sectional properties
+    print("Cross section height:", total_height)
+    print("I: ", I)
+    print("y_bar: ", y_bar)
+
+    # flexural stress: compression
+    flex_compression_stress = moment_max*y_compress_max/I
+    FOS_whole_flex_stress_compression = (max_yield_stress_compress) / flex_compression_stress
+    print(f"Maximum flexural compression stress: {flex_compression_stress}")
+    print(f"FOS flexural compression stress: {FOS_whole_flex_stress_compression}")
+    print()
+
+    # flexural stress: tension
+    flex_tension_stress = (moment_max*y_tension_max/I)
+    FOS_whole_flex_stress_tension = (max_yield_stress_tension) / flex_tension_stress
+    print(f"Maximum flexural tension stress: {flex_tension_stress}")
+    print(f"FOS flexural tension stress: {FOS_whole_flex_stress_tension}")
+    print()
 
     #check glue with shear
     for glue_tab in section_dict['glue_list']:
         b, Q = glue_tab
         print(f"b is {b}, Q is {Q}")
-        FOS_glue = max_shear_stress_glue/(shear_max*Q/(I*b))
-        return_dict[f"section [{x_start} to {x_end}] FOS_glue (glue_tab is {glue_tab}): "] = FOS_glue
+        shear_stress = shear_max*Q/(I*b)
+        FOS_glue = max_shear_stress_glue/shear_stress
+        print(f"Maximum glue shear stress: {shear_stress}")
+        print(f"FOS glue shear stress: {FOS_glue}")
+        print()
 
     #check centroidal axis with shear
     Q = section_dict['centroidal_Q']
     b = section_dict['centroidal_b']
     CA_shear = shear_max*Q/(I*b)
     FOS_CA_shear = max_shear_stress_matboard/(CA_shear)
-    return_dict[f"section [{x_start} to {x_end}] FOS_CA_shear: "] = FOS_CA_shear
+    print(f"b is {b}, Q is {Q}")
+    print(f"Maximum matboard shear stress: {CA_shear}")
+    print(f"FOS matboard shear stress: {FOS_CA_shear}")
+    print()
 
     #iterate over all failure types for this section of interest defined from x_start, x_end
     for buckling_mode, sub_piece_list in plate_buckling_dict.items(): 
@@ -139,15 +153,16 @@ for section_range, section_dict in parts.items():
             y_bottom_from_bottom = sub_piece[2]
             height = sub_piece[3]
 
-            return_dict_key = f"section [{x_start} to {x_end}] FOS_thin_plate (buckling mode {buckling_mode}, piece is {sub_piece}): "
+            print("BUCKLING MODE", buckling_mode)
+            print(sub_piece)
 
             if buckling_mode == 4: # shear buckling
-
                 k=5
                 a = section_dict['diaphragm_dist']
                 yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * ((t / b) ** 2 + (t / a) ** 2)
                 FOS_thin_plate_shear = yield_crit/CA_shear
-                return_dict[return_dict_key] = FOS_thin_plate_shear
+                print("Critical shear stress:", yield_crit)
+                print("FOS case 4 plate buckling:", FOS_thin_plate_shear)
                 continue
 
             #else, check for thin-plate buckling (non-shear)
@@ -161,24 +176,15 @@ for section_range, section_dict in parts.items():
                 k=6
                 yield_crit = k * np.pi ** 2 * E / (12 * (1 - mu ** 2)) * (t / b) ** 2
 
-            print("BUCKLING MODE", buckling_mode) #hello world
-            print(sub_piece)
             y_bottom_from_bottom = sub_piece[2]
             height = sub_piece[3]
-
-            if buckling_mode == 3 and t == 2.54:
-                print(f"flexural case 3 stress: ", abs(moment_max*(y_bottom_from_bottom+height-y_bar)/I))
-                print(f"yield crit: ", yield_crit)
-                print(E, mu, t, b, y_bar, I)
-
-
+            
             FOS_thin_plate = (yield_crit)/abs(moment_max*(y_bottom_from_bottom+height-y_bar)/I)
             
-            return_dict[return_dict_key] = FOS_thin_plate
+            print("Critical shear stress:", yield_crit)
+            print(f"FOS case {buckling_mode} plate buckling:", FOS_thin_plate)
+            print()
 
-
-for tup in return_dict.items():
-    print(tup[0], tup[1])
 
 print()
 total_area = 0
