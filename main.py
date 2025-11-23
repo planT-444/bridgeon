@@ -327,6 +327,7 @@ for section_range in section_ranges:
     section_height = xsection_utils.total_height(*xsection_utils.get_dimensions(cross_sections, section_range))
     print("centroid to top: ", section_height - y_bars[section_range])
     print("y bar / c to top ", y_bars[section_range] / (section_height - y_bars[section_range]))
+    print()
 
 print('\n' * 2)
 print("--------------------------------------------------")

@@ -67,7 +67,7 @@ parts = {
             )
             ) #length of glue strip, Q for that glue
         ],
-        'diaphragm_dist': 1200,
+        'diaphragm_dist': 400,
         'plate_buckling': { 
             #Key: Failure type
             #Value: #list of sub-pieces of tuple form
@@ -75,7 +75,7 @@ parts = {
             1:[(tmat, 80-tmat, 75, 1.27)], #two sides restrained, constant #Flanges (between webs)
             2:[(tmat, 10+tmat/2, 75, 1.27)], #one side restrained, constant stress #Flanges (outside webs)
             3:[(tmat, 75-y_bars[section_ranges[0]], tmat, 75-tmat)], #two sides restrained, linear varying stress #sides
-            4:[(tmat, 75, tmat, 75-tmat)],
+            4:[(tmat, 75-tmat, tmat, 75-tmat)],
         },
     },
 }
@@ -94,10 +94,12 @@ for section_range, section_dict in parts.items():
     shear_max = np.max(shear_env[x_start_i: x_end_i])
     loc_moment_max = xs[x_start_i + np.argmax(moment_env[x_start_i: x_end_i])]
     loc_shear_max = xs[x_start_i + np.argmax(shear_env[x_start_i: x_end_i])]
-    print(f"location of max moment is {loc_moment_max}, location of max shear is {loc_shear_max}")
-    print(f"max moment is {moment_max}, max shear is {shear_max}")
 
-    #check FOS for flexural stress (compression)
+    print("--------------------------------------------------")
+    print(f"FOS data for x = {x_start} to x = {x_end}")
+    print(f"Max moment is {moment_max} at x = {loc_moment_max}")
+    print(f"Max shear is {shear_max} at x = {loc_shear_max}")
+
     total_height = xsection_utils.total_height(
             *xsection_utils.get_dimensions(cross_sections, section_range)
     )
@@ -110,22 +112,23 @@ for section_range, section_dict in parts.items():
     print("Cross section height:", total_height)
     print("I: ", I)
     print("y_bar: ", y_bar)
+    print()
 
-    # flexural stress: compression
+    #check FOS for flexural stress (compression)
     flex_compression_stress = moment_max*y_compress_max/I
     FOS_whole_flex_stress_compression = (max_yield_stress_compress) / flex_compression_stress
     print(f"Maximum flexural compression stress: {flex_compression_stress}")
     print(f"FOS flexural compression stress: {FOS_whole_flex_stress_compression}")
     print()
 
-    # flexural stress: tension
+    # check FOS for flexural stress (tension)
     flex_tension_stress = (moment_max*y_tension_max/I)
     FOS_whole_flex_stress_tension = (max_yield_stress_tension) / flex_tension_stress
     print(f"Maximum flexural tension stress: {flex_tension_stress}")
     print(f"FOS flexural tension stress: {FOS_whole_flex_stress_tension}")
     print()
 
-    #check glue with shear
+    # check glue with shear
     for glue_tab in section_dict['glue_list']:
         b, Q = glue_tab
         print(f"b is {b}, Q is {Q}")
@@ -179,11 +182,15 @@ for section_range, section_dict in parts.items():
             y_bottom_from_bottom = sub_piece[2]
             height = sub_piece[3]
             
-            FOS_thin_plate = (yield_crit)/abs(moment_max*(y_bottom_from_bottom+height-y_bar)/I)
+            flex_compression_stress = abs(moment_max*(y_bottom_from_bottom+height-y_bar)/I)
+            FOS_thin_plate = (yield_crit)/flex_compression_stress
             
             print("Critical shear stress:", yield_crit)
+            print("Flexural compression stress:", flex_compression_stress)
             print(f"FOS case {buckling_mode} plate buckling:", FOS_thin_plate)
             print()
+    
+    print('\n' * 2)
 
 
 print()
@@ -193,4 +200,4 @@ for section_range in section_ranges:
     print(f"Matboard boards for {section_range}: {boards}")
     total_area += sum([width * length * thickness for width, length, thickness in boards])
 
-print(total_area)
+print("Matboard area:", total_area)
