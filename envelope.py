@@ -19,10 +19,10 @@ def generate_envelopes(n, delta_x, plot=False):
     TRAIN_LENGTH = wheel_xs[-1]
 
     # load case 1
-    # wheel_loads = np.array([400/6] * 6)
+    wheel_loads = np.array([400/6] * 6)
 
     # load case 2
-    wheel_loads = np.array([135/2, 135/2, 135/2, 135/2, 182/2, 182/2])
+    # wheel_loads = np.array([135/2, 135/2, 135/2, 135/2, 182/2, 182/2])
 
     xs = np.arange(0, BRIDGE_LENGTH + 1, delta_x)
     all_shears_forces = np.empty(n, dtype=object)
@@ -110,8 +110,8 @@ def generate_envelopes(n, delta_x, plot=False):
     return xs, shear_envelope, moment_envelope
 
 if __name__ == '__main__':
-    xs, shear_env, moment_env = generate_envelopes(N, DELTA_X, plot=True)
-    # xs, shear_env, moment_env = generate_envelopes(N, DELTA_X)
+    # xs, shear_env, moment_env = generate_envelopes(N, DELTA_X, plot=True)
+    xs, shear_env, moment_env = generate_envelopes(N, DELTA_X)
     # print(np.max(shear_env), np.max(moment_env))
     
 
