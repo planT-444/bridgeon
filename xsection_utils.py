@@ -46,3 +46,4 @@ def Q(widths, heights, bottom_ys, y_interest):
 
 def get_dimensions(cross_sections, section_range):
     return [cross_sections[section_range][k] for k in ('widths', 'heights', 'bottom_ys')]
+
